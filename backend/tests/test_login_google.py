@@ -104,6 +104,25 @@ class TestLogin:
         response = _login({"email": EMAIL, "email_verified": True})
         assert response.status_code == 429
 
+    def test_cuerpo_gigante_se_corta_antes_de_parsear(self):
+        with patch("app.routes.auth._verificar_id_token") as verificar:
+            response = client.post(
+                "/auth/google",
+                content=b'{"credential":"x","relleno":"' + b"a" * 20_000 + b'"}',
+                headers={"Content-Type": "application/json"},
+            )
+        assert response.status_code == 413
+        verificar.assert_not_called()
+
+    def test_sin_content_length_se_rechaza(self):
+        # Chunked: sin largo declarado no hay como acotar sin leer.
+        response = client.post(
+            "/auth/google",
+            content=iter([b'{"credential":"x"}']),
+            headers={"Content-Type": "application/json"},
+        )
+        assert response.status_code == 413
+
     def test_sin_client_id_no_existe(self, monkeypatch):
         monkeypatch.setattr(config, "GOOGLE_CLIENT_ID", "")
         assert _login({"email": EMAIL, "email_verified": True}).status_code == 404
