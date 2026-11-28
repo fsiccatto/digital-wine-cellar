@@ -173,10 +173,10 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
           <ChevronLeftIcon />
         </button>
         <div className="flex flex-col gap-[2px]">
-          <h1 className="font-serif text-[26px] leading-[1.1] font-semibold text-crema">
+          <h1 className="font-serif text-[1.625rem] leading-[1.1] font-semibold text-crema">
             {pendiente ? 'Editar pendiente' : 'Nuevo pendiente'}
           </h1>
-          <span className="text-[10px] font-semibold tracking-[0.14em] text-tenue-600 uppercase">
+          <span className="text-[0.625rem] font-semibold tracking-[0.14em] text-tenue-600 uppercase">
             {leyendo ? 'Leyendo la etiqueta…' : 'Con el nombre alcanza'}
           </span>
         </div>
@@ -207,14 +207,14 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
               <span className="flex h-12 w-12 items-center justify-center rounded-full border border-borde-claro text-oro">
                 <CameraIcon size={20} />
               </span>
-              <span className="text-[12.5px] leading-relaxed font-medium text-crema-300">
+              <span className="text-[0.78125rem] leading-relaxed font-medium text-crema-300">
                 Sacale una foto a la etiqueta
               </span>
             </button>
             <button
               type="button"
               onClick={() => galeria.current?.click()}
-              className="flex items-center gap-[6px] text-[11.5px] font-medium text-tenue-400"
+              className="flex items-center gap-[6px] text-[0.71875rem] font-medium text-tenue-400"
             >
               <ImageIcon size={13} />
               Elegir de la galería
@@ -225,7 +225,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
         {leyendo && (
           <div className="absolute inset-0 flex items-center justify-center gap-[10px] bg-madera-900/85 backdrop-blur-[1px]">
             <SpinnerIcon className="animate-spin text-oro" />
-            <span className="text-[12.5px] text-crema-300">Leyendo la etiqueta…</span>
+            <span className="text-[0.78125rem] text-crema-300">Leyendo la etiqueta…</span>
           </div>
         )}
 
@@ -246,7 +246,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
               className="flex items-center gap-[6px] rounded-full bg-[#1a1512]/85 py-[5px] pr-[11px] pl-2 text-[#e8c987]"
             >
               <RetryIcon size={12} />
-              <span className="text-[10.5px] font-bold">Otra foto</span>
+              <span className="text-[0.65625rem] font-bold">Otra foto</span>
             </button>
           </div>
         )}
@@ -255,7 +255,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
       {scanError && (
         <p
           role="alert"
-          className="mx-[22px] mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] leading-relaxed text-crema-300"
+          className="mx-[22px] mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] leading-relaxed text-crema-300"
         >
           {scanError}
         </p>
@@ -266,7 +266,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
             volver a comprar. */}
         {enLaCava && (
           <div className="flex flex-col gap-[10px] rounded-[11px] border border-oro/35 bg-oro/6 p-[14px]">
-            <span className="text-[10.5px] font-bold tracking-[0.16em] text-oro uppercase">
+            <span className="text-[0.65625rem] font-bold tracking-[0.16em] text-oro uppercase">
               Ya está en tu cava
             </span>
             <button
@@ -281,22 +281,22 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
                 height={30}
               />
               <span className="flex min-w-0 grow flex-col gap-px">
-                <span className="truncate text-[10px] font-bold tracking-[0.12em] text-tenue-500 uppercase">
+                <span className="truncate text-[0.625rem] font-bold tracking-[0.12em] text-tenue-500 uppercase">
                   {enLaCava.bodega}
                 </span>
-                <span className="truncate font-serif text-[15px] leading-[1.15] font-semibold text-crema">
+                <span className="truncate font-serif text-[0.9375rem] leading-[1.15] font-semibold text-crema">
                   {enLaCava.nombre_vino}
                 </span>
-                <span className="cifra truncate text-[10.5px] text-tenue-500">
+                <span className="cifra truncate text-[0.65625rem] text-tenue-500">
                   {enLaCava.varietal} · {enLaCava.anada}
                   {enLaCava.ubicacion ? ` · ${enLaCava.ubicacion}` : ''}
                 </span>
               </span>
-              <span className="cifra shrink-0 font-serif text-[16px] leading-none font-semibold text-oro">
+              <span className="cifra shrink-0 font-serif text-[1rem] leading-none font-semibold text-oro">
                 {enLaCava.cantidad}
               </span>
             </button>
-            <p className="text-[11px] leading-relaxed text-tenue-500">
+            <p className="text-[0.6875rem] leading-relaxed text-tenue-500">
               Si es otra añada, o querés volver a comprarlo, guardalo igual.
             </p>
           </div>
@@ -375,7 +375,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
               type="button"
               onClick={() => setProbado(opcion.valor)}
               aria-pressed={probado === opcion.valor}
-              className={`h-10 grow rounded-[9px] border text-[12.5px] font-semibold ${
+              className={`h-10 grow rounded-[9px] border text-[0.78125rem] font-semibold ${
                 probado === opcion.valor
                   ? 'border-oro/50 bg-oro/10 text-oro'
                   : 'border-borde text-tenue-500'
@@ -391,7 +391,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
         <div className="flex flex-col gap-[6px]">
           <div className="flex items-center gap-[7px]">
             <FieldLabel htmlFor="pendiente-notas">Notas</FieldLabel>
-            <span className="text-[10.5px] font-medium text-tenue-700">· opcional</span>
+            <span className="text-[0.65625rem] font-medium text-tenue-700">· opcional</span>
           </div>
           <textarea
             id="pendiente-notas"
@@ -414,7 +414,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
                   value={form.maridaje}
                   onChange={(event) => setForm({ ...form, maridaje: event.target.value })}
                   placeholder="Con qué lo tomaste"
-                  className="w-full bg-transparent text-[14px] placeholder:text-tenue-700 focus:outline-none"
+                  className="w-full bg-transparent text-[0.875rem] placeholder:text-tenue-700 focus:outline-none"
                 />
               </div>
             </div>
@@ -427,7 +427,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
                 value={dia}
                 max={diaDe()}
                 onChange={(event) => setDia(event.target.value)}
-                className="cifra h-[46px] rounded-[9px] border border-borde bg-madera-950/55 px-[14px] text-[14px] focus:border-oro/40 focus:outline-none"
+                className="cifra h-[46px] rounded-[9px] border border-borde bg-madera-950/55 px-[14px] text-[0.875rem] focus:border-oro/40 focus:outline-none"
               />
             </div>
           </>
@@ -438,7 +438,7 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
         {error && (
           <p
             role="alert"
-            className="rounded-[9px] border border-borra-600/40 bg-borra-800/20 px-3 py-[9px] text-[11.5px] leading-relaxed text-crema-300"
+            className="rounded-[9px] border border-borra-600/40 bg-borra-800/20 px-3 py-[9px] text-[0.71875rem] leading-relaxed text-crema-300"
           >
             {error}
           </p>
@@ -452,12 +452,12 @@ export function PendienteScreen({ pendiente, wines, onCancel, onSaved, onVerVino
           {saving ? (
             <>
               <SpinnerIcon className="animate-spin" />
-              <span className="text-[14px]">Guardando…</span>
+              <span className="text-[0.875rem]">Guardando…</span>
             </>
           ) : (
             <>
               <CheckIcon size={17} />
-              <span className="text-[14px]">
+              <span className="text-[0.875rem]">
                 {pendiente ? 'Guardar cambios' : 'Guardar en pendientes'}
               </span>
             </>

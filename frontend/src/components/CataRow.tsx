@@ -37,14 +37,14 @@ export function CataRow({
 
       <div className="flex min-w-0 grow flex-col gap-px">
         <div className="flex items-baseline gap-[5px]">
-          <span className="truncate text-[10px] font-bold tracking-[0.12em] text-tenue-500 uppercase">
+          <span className="truncate text-[0.625rem] font-bold tracking-[0.12em] text-tenue-500 uppercase">
             {cata.vino_existe ? cata.bodega : 'Vino eliminado'}
           </span>
-          {day && <span className="cifra text-[10.5px] font-medium text-tenue-600">{day}</span>}
+          {day && <span className="cifra text-[0.65625rem] font-medium text-tenue-600">{day}</span>}
         </div>
 
         <span
-          className={`truncate font-serif text-[15px] leading-[1.15] font-semibold ${
+          className={`truncate font-serif text-[0.9375rem] leading-[1.15] font-semibold ${
             cata.vino_existe ? 'text-crema' : 'cifra text-tenue-400'
           }`}
         >
@@ -52,14 +52,14 @@ export function CataRow({
         </span>
 
         <div className="flex items-center gap-[6px]">
-          {year && <span className="cifra shrink-0 text-[10.5px] text-tenue-400">{year}</span>}
+          {year && <span className="cifra shrink-0 text-[0.65625rem] text-tenue-400">{year}</span>}
           {cata.maridaje && (
             <>
               {year && (
                 <div className="h-[2.5px] w-[2.5px] shrink-0 rounded-full bg-borde-claro" />
               )}
               <PairingIcon size={10} className="shrink-0 text-tenue-600" />
-              <span className="truncate text-[10.5px] text-tenue-600">{cata.maridaje}</span>
+              <span className="truncate text-[0.65625rem] text-tenue-600">{cata.maridaje}</span>
             </>
           )}
         </div>
@@ -104,16 +104,16 @@ export function CataRowCompacta({
       className="tarjeta flex w-full items-center gap-[12px] rounded-[7px] border border-borde bg-madera-700 px-[13px] py-[10px] text-left"
     >
       <div className="flex min-w-0 grow flex-col gap-[3px]">
-        <span className="cifra text-[11px] font-semibold tracking-[0.04em] text-tenue-500">
+        <span className="cifra text-[0.6875rem] font-semibold tracking-[0.04em] text-tenue-500">
           {fecha ?? 'Sin fecha'}
         </span>
         {cata.notas_cata && (
-          <span className="line-clamp-2 font-serif text-[14.5px] leading-snug text-crema-300 italic">
+          <span className="line-clamp-2 font-serif text-[0.90625rem] leading-snug text-crema-300 italic">
             {cata.notas_cata}
           </span>
         )}
         {cata.maridaje && (
-          <span className="flex min-w-0 items-center gap-[5px] text-[11px] text-tenue-600">
+          <span className="flex min-w-0 items-center gap-[5px] text-[0.6875rem] text-tenue-600">
             <PairingIcon size={11} className="shrink-0" />
             <span className="truncate">{cata.maridaje}</span>
           </span>
@@ -129,11 +129,11 @@ function Puntaje({ cata }: { cata: CataRecord }) {
   // Se dice: sin nada a la derecha la fila parece un dato que falta, no una
   // botella que se tomo sin ganas de puntuarla.
   if (cata.puntuacion === null) {
-    return <span className="shrink-0 text-[10.5px] text-tenue-600">sin puntuar</span>
+    return <span className="shrink-0 text-[0.65625rem] text-tenue-600">sin puntuar</span>
   }
   return (
     <span
-      className={`cifra flex shrink-0 items-center gap-[4px] font-serif text-[16px] leading-none font-semibold ${
+      className={`cifra flex shrink-0 items-center gap-[4px] font-serif text-[1rem] leading-none font-semibold ${
         cata.vino_existe ? 'text-oro' : 'text-tenue-600'
       }`}
     >

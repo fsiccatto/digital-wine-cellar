@@ -29,7 +29,7 @@ import {
 } from '../components/icons'
 import { Sheet } from '../components/Sheet'
 import { ListaSkeleton } from '../components/Skeleton'
-import { IndicadorRecarga } from '../components/Recarga'
+import { BotonRecargar, IndicadorRecarga } from '../components/Recarga'
 import { usePullToRefresh } from '../lib/usePullToRefresh'
 
 interface Props {
@@ -91,10 +91,10 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
         <div className="flex items-end justify-between gap-4">
           <div className="flex items-end gap-[7px]">
             <div className="flex flex-col gap-[2px]">
-              <span className="text-[10px] font-bold tracking-[0.24em] text-tenue-500 uppercase">
+              <span className="text-[0.625rem] font-bold tracking-[0.24em] text-tenue-500 uppercase">
                 Mi Cava
               </span>
-              <h1 className="font-serif text-[24px] leading-none font-semibold text-crema">
+              <h1 className="font-serif text-[1.5rem] leading-none font-semibold text-crema">
                 La Bodega
               </h1>
             </div>
@@ -102,26 +102,29 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
               <VineSprigIcon />
             </span>
           </div>
-          {/* Mientras carga no hay contador: un "0 bot." duro se lee como que la
-              cava esta vacia, y despues salta al numero real. Mejor nada. */}
-          <div className="flex shrink-0 flex-col items-end gap-[1px]">
-            {!cargandoVacio && (
-              <div className="flex items-baseline gap-[4px]">
-                <span className="cifra font-serif text-[19px] leading-none font-semibold text-oro">
-                  {totalBottles(visible)}
+          <div className="flex shrink-0 items-end gap-3">
+            <BotonRecargar onClick={onRetry} refrescando={loading} />
+            {/* Mientras carga no hay contador: un "0 bot." duro se lee como que la
+                cava esta vacia, y despues salta al numero real. Mejor nada. */}
+            <div className="flex shrink-0 flex-col items-end gap-[1px]">
+              {!cargandoVacio && (
+                <div className="flex items-baseline gap-[4px]">
+                  <span className="cifra font-serif text-[1.1875rem] leading-none font-semibold text-oro">
+                    {totalBottles(visible)}
+                  </span>
+                  <span className="text-[0.625rem] font-semibold tracking-[0.14em] text-tenue-500 uppercase">
+                    bot.
+                  </span>
+                </div>
+              )}
+              {/* Solo si hay precios cargados: un "$ 0" no dice nada. */}
+              {valor > 0 && (
+                <span className="cifra text-[0.65625rem] font-medium text-tenue-600">
+                  {formatMoney(valor)}
                 </span>
-                <span className="text-[10px] font-semibold tracking-[0.14em] text-tenue-500 uppercase">
-                  bot.
-                </span>
-              </div>
-            )}
-            {/* Solo si hay precios cargados: un "$ 0" no dice nada. */}
-            {valor > 0 && (
-              <span className="cifra text-[10.5px] font-medium text-tenue-600">
-                {formatMoney(valor)}
-              </span>
-            )}
-          </div>
+              )}
+            </div>
+            </div>
         </div>
       </header>
 
@@ -133,7 +136,7 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Buscar"
-            className="w-full bg-transparent text-base placeholder:text-[13px] placeholder:text-tenue-600 focus:outline-none"
+            className="w-full bg-transparent text-base placeholder:text-[0.8125rem] placeholder:text-tenue-600 focus:outline-none"
           />
           {/* Borrar a mano un campo de busqueda en el telefono es tedioso, y es
               lo que hay que hacer para volver a ver la cava entera. */}
@@ -163,7 +166,7 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
           {/* Un filtro puesto se tiene que ver desde la cava: si no, la lista
               queda corta y no se sabe por que. */}
           {puestos > 0 && (
-            <span className="cifra absolute -top-[5px] -right-[5px] flex h-[15px] min-w-[15px] items-center justify-center rounded-full border border-madera-900 bg-crema px-[3px] text-[10px] font-bold text-madera-700">
+            <span className="cifra absolute -top-[5px] -right-[5px] flex h-[15px] min-w-[15px] items-center justify-center rounded-full border border-madera-900 bg-crema px-[3px] text-[0.625rem] font-bold text-madera-700">
               {puestos}
             </span>
           )}
@@ -171,7 +174,7 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
       </div>
 
       {options.length > 0 && (
-        <div className="sin-barra relative flex gap-[5px] overflow-x-auto pb-[15px] pl-5 pr-0">
+        <div className="relative flex gap-[5px] overflow-x-auto pb-[15px] pl-5 pr-0">
           <Chip active={varietal === null} onClick={() => setVarietal(null)}>
             Todos
           </Chip>
@@ -198,11 +201,11 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
             role="alert"
             className="flex flex-col items-start gap-3 rounded-[11px] border border-borra-600/40 bg-borra-800/20 p-4"
           >
-            <p className="text-[13px] leading-relaxed text-crema-300">{error}</p>
+            <p className="text-[0.8125rem] leading-relaxed text-crema-300">{error}</p>
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-borde-claro px-3 py-[7px] text-[12px] font-semibold text-oro"
+              className="rounded-lg border border-borde-claro px-3 py-[7px] text-[0.75rem] font-semibold text-oro"
             >
               Reintentar
             </button>
@@ -216,7 +219,7 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
             <span className="opacity-75">
               <BottleIcon glass="#e4dac8" edge="#b9a88f" width={30} height={72} />
             </span>
-            <p className="max-w-[230px] text-center text-[13px] leading-relaxed text-tenue-500">
+            <p className="max-w-[230px] text-center text-[0.8125rem] leading-relaxed text-tenue-500">
               {wines.length === 0
                 ? 'Todavía no hay botellas. Escaneá una etiqueta para empezar.'
                 : 'Ninguna botella coincide con lo que estás buscando.'}
@@ -227,7 +230,7 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
               <button
                 type="button"
                 onClick={limpiar}
-                className="rounded-lg border border-borde-claro px-3 py-[7px] text-[12px] font-semibold text-oro"
+                className="rounded-lg border border-borde-claro px-3 py-[7px] text-[0.75rem] font-semibold text-oro"
               >
                 Limpiar la búsqueda
               </button>
@@ -245,12 +248,12 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
           >
             <GlassIcon size={16} className="shrink-0 text-oro" />
             <span className="flex min-w-0 grow flex-col gap-[1px]">
-              <span className="text-[12.5px] font-semibold text-oro">
+              <span className="text-[0.78125rem] font-semibold text-oro">
                 {botellasPiden === 1
                   ? 'Una botella pide turno'
                   : `${botellasPiden} botellas piden turno`}
               </span>
-              <span className="truncate text-[10.5px] text-tenue-500">
+              <span className="truncate text-[0.65625rem] text-tenue-500">
                 {piden
                   .slice(0, 2)
                   .map((wine) => wine.nombre_vino)
@@ -269,11 +272,11 @@ export function CellarScreen({ wines, loading, error, onRetry, onSelect }: Props
             style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
           >
             <div className="flex items-center gap-2 pb-[7px]">
-              <span className="text-[10px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+              <span className="text-[0.625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
                 {shelf.label}
               </span>
               <div className="h-px grow bg-borde" />
-              <span className="text-[10px] font-medium text-tenue-600">
+              <span className="text-[0.625rem] font-medium text-tenue-600">
                 {shelf.bottles} {shelf.bottles === 1 ? 'botella' : 'botellas'}
               </span>
             </div>
@@ -334,16 +337,16 @@ function FiltersSheet({
   return (
     <Sheet onClose={onClose}>
       <div className="mb-5 flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+        <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
           Filtros
         </span>
-        <h2 className="font-serif text-[23px] leading-tight font-semibold text-crema">
+        <h2 className="font-serif text-[1.4375rem] leading-tight font-semibold text-crema">
           Qué mostrar
         </h2>
       </div>
 
       <div className="mb-5 flex flex-col gap-[6px]">
-        <span className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase">
+        <span className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase">
           Stock
         </span>
         <Opcion
@@ -356,10 +359,10 @@ function FiltersSheet({
 
       <div className="mb-6 flex flex-col gap-[6px]">
         <div className="flex items-baseline gap-2">
-          <span className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase">
+          <span className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase">
             Guarda
           </span>
-          <span className="text-[10.5px] text-tenue-600">estimada por varietal</span>
+          <span className="text-[0.65625rem] text-tenue-600">estimada por varietal</span>
         </div>
         <div className="flex flex-col gap-[6px]">
           {GUARDAS.map((item) => (
@@ -386,14 +389,14 @@ function FiltersSheet({
           type="button"
           onClick={() => onChange(SIN_FILTROS)}
           disabled={activeFilterCount(filters) === 0}
-          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[14px] font-semibold text-tenue-400 disabled:opacity-45"
+          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[0.875rem] font-semibold text-tenue-400 disabled:opacity-45"
         >
           Limpiar
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-13 grow items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-[14px] font-bold text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.26)] transition-transform duration-150 active:scale-[0.985]"
+          className="flex h-13 grow items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-[0.875rem] font-bold text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.26)] transition-transform duration-150 active:scale-[0.985]"
         >
           <CheckIcon size={17} />
           Ver la cava
@@ -432,11 +435,11 @@ function Opcion({
       </span>
       <span className="flex min-w-0 grow flex-col gap-[1px]">
         <span
-          className={`text-[13.5px] font-semibold ${activa ? 'text-oro' : 'text-crema-200'}`}
+          className={`text-[0.84375rem] font-semibold ${activa ? 'text-oro' : 'text-crema-200'}`}
         >
           {label}
         </span>
-        <span className="text-[10.5px] leading-snug text-tenue-600">{detalle}</span>
+        <span className="text-[0.65625rem] leading-snug text-tenue-600">{detalle}</span>
       </span>
     </button>
   )
@@ -462,8 +465,8 @@ function Chip({
       <span
         className={
           active
-            ? 'block rounded-full bg-borra-600 px-[10px] py-[3px] text-[10.5px] font-bold text-madera-700'
-            : 'block rounded-full border border-borde bg-madera-700 px-[10px] py-[3px] text-[10.5px] font-medium text-tenue-400'
+            ? 'block rounded-full bg-borra-600 px-[10px] py-[3px] text-[0.65625rem] font-bold text-madera-700'
+            : 'block rounded-full border border-borde bg-madera-700 px-[10px] py-[3px] text-[0.65625rem] font-medium text-tenue-400'
         }
       >
         {children}
@@ -506,16 +509,16 @@ function WineRow({
 
       <div className="flex min-w-0 grow flex-col gap-px">
         <div className="flex items-baseline gap-[5px]">
-          <span className="truncate text-[10px] font-bold tracking-[0.12em] text-tenue-500 uppercase">
+          <span className="truncate text-[0.625rem] font-bold tracking-[0.12em] text-tenue-500 uppercase">
             {wine.bodega}
           </span>
           {year && (
-            <span className="cifra text-[10px] font-medium text-tenue-600">{year}</span>
+            <span className="cifra text-[0.625rem] font-medium text-tenue-600">{year}</span>
           )}
           {/* Solo lo que urge lleva marca: si todo avisa, nada avisa. */}
           {urge && (
             <span
-              className="text-[10px] font-bold text-oro"
+              className="text-[0.625rem] font-bold text-oro"
               title={guarda?.detalle}
               aria-label={guarda?.detalle}
             >
@@ -524,18 +527,18 @@ function WineRow({
           )}
         </div>
         <span
-          className={`truncate font-serif text-[15px] leading-[1.15] font-semibold ${
+          className={`truncate font-serif text-[0.9375rem] leading-[1.15] font-semibold ${
             empty ? 'text-tenue-400' : 'text-crema'
           }`}
         >
           {wine.nombre_vino}
         </span>
         <div className="flex items-center gap-[6px]">
-          <span className="shrink-0 text-[10.5px] text-tenue-400">{wine.varietal}</span>
+          <span className="shrink-0 text-[0.65625rem] text-tenue-400">{wine.varietal}</span>
           {wine.distintivo && (
             <>
               <div className="h-[2.5px] w-[2.5px] shrink-0 rounded-full bg-borde-claro" />
-              <span className="truncate text-[10.5px] font-semibold text-oro-oscuro">
+              <span className="truncate text-[0.65625rem] font-semibold text-oro-oscuro">
                 {wine.distintivo}
               </span>
             </>
@@ -543,7 +546,7 @@ function WineRow({
           {wine.ubicacion && (
             <>
               <div className="h-[2.5px] w-[2.5px] shrink-0 rounded-full bg-borde-claro" />
-              <span className="truncate text-[10.5px] text-tenue-600">
+              <span className="truncate text-[0.65625rem] text-tenue-600">
                 {wine.ubicacion}
               </span>
             </>
@@ -552,7 +555,7 @@ function WineRow({
       </div>
 
       <span
-        className={`cifra shrink-0 font-serif text-[16px] leading-none font-semibold ${
+        className={`cifra shrink-0 font-serif text-[1rem] leading-none font-semibold ${
           empty ? 'text-tenue-600' : 'text-oro'
         }`}
       >

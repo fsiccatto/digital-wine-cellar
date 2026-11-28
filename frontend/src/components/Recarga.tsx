@@ -55,3 +55,27 @@ export function IndicadorRecarga({
     </div>
   )
 }
+
+/**
+ * Lo mismo que tirar hacia abajo, con un toque: el arrastre solo no alcanza
+ * para quien no puede hacerlo, ni en desktop sin pantalla tactil.
+ */
+export function BotonRecargar({
+  onClick,
+  refrescando,
+}: {
+  onClick: () => void
+  refrescando: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={refrescando}
+      aria-label="Actualizar"
+      className="flex h-[2.125rem] w-[2.125rem] shrink-0 items-center justify-center rounded-full border border-borde text-tenue-500 disabled:opacity-60"
+    >
+      <RetryIcon size={13} className={refrescando ? 'animate-spin' : undefined} />
+    </button>
+  )
+}
