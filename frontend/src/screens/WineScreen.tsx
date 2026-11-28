@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   addCata,
   adjustStock,
@@ -71,19 +71,10 @@ export function WineScreen({
   const [error, setError] = useState<string | null>(null)
   const [sheet, setSheet] = useState<OpenSheet>(null)
   const [editando, setEditando] = useState<CataRecord | null>(null)
-  const [menu, setMenu] = useState(false)
   const [verFoto, setVerFoto] = useState(false)
-
-  // Escape cierra el menu, como en el visor de fotos. El velo ya lo cerraba al
-  // tocar afuera, pero con teclado no habia forma de salir sin elegir algo.
-  useEffect(() => {
-    if (!menu) return
-    const alTeclear = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenu(false)
-    }
-    window.addEventListener('keydown', alTeclear)
-    return () => window.removeEventListener('keydown', alTeclear)
-  }, [menu])
+  // Popover: el navegador lo cierra al tocar afuera y con Esc.
+  const menu = useRef<HTMLDivElement>(null)
+  const botonMenu = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     let active = true
@@ -129,7 +120,7 @@ export function WineScreen({
   if (error || !wine) {
     return (
       <Frame onBack={onBack}>
-        <p className="mx-[22px] rounded-[11px] border border-borra-600/40 bg-borra-800/20 p-4 text-[13px] leading-relaxed text-crema-300">
+        <p className="mx-[22px] rounded-[11px] border border-borra-600/40 bg-borra-800/20 p-4 text-[0.8125rem] leading-relaxed text-crema-300">
           {error ?? 'No se encontró el vino.'}
         </p>
       </Frame>
@@ -137,7 +128,7 @@ export function WineScreen({
   }
 
   function openSheet(next: OpenSheet) {
-    setMenu(false)
+    menu.current?.hidePopover()
     setSheet(next)
   }
 
@@ -164,38 +155,40 @@ export function WineScreen({
             <ChevronLeftIcon />
           </button>
 
-          <div className="relative">
+          <div>
             <button
+              ref={botonMenu}
               type="button"
-              onClick={() => setMenu((open) => !open)}
+              popoverTarget="menu-vino"
               aria-label="Más acciones"
-              aria-expanded={menu}
-              className="flex h-9 w-9 items-center justify-center text-tenue-400"
+              className="ancla-menu flex h-9 w-9 items-center justify-center text-tenue-400"
             >
               <MoreIcon />
             </button>
 
-            {menu && (
-              <>
-                {/* Velo invisible: tocar afuera cierra el menú. */}
-                <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} />
-                <div className="absolute right-0 z-20 mt-1 flex w-[168px] flex-col rounded-xl border border-borde bg-madera-600 py-1 shadow-[0_8px_24px_rgba(70,52,30,0.2)]">
-                  <MenuItem onClick={() => openSheet('nota')}>Anotar una cata</MenuItem>
-                  <MenuItem onClick={() => openSheet('edit')}>Editar datos</MenuItem>
-                  <MenuItem onClick={() => openSheet('stock')}>Ajustar stock</MenuItem>
+            <div
+              ref={menu}
+              id="menu-vino"
+              popover="auto"
+              onToggle={(event) => {
+                if (event.newState === 'open') ubicarSinAnchor(event.currentTarget, botonMenu.current)
+              }}
+              className="menu-acciones w-[10.5rem] flex-col rounded-xl border border-borde bg-madera-600 px-0 py-1 text-crema-200 shadow-[0_8px_24px_rgba(70,52,30,0.2)] open:flex"
+            >
+              <MenuItem onClick={() => openSheet('nota')}>Anotar una cata</MenuItem>
+              <MenuItem onClick={() => openSheet('edit')}>Editar datos</MenuItem>
+              <MenuItem onClick={() => openSheet('stock')}>Ajustar stock</MenuItem>
 
-                  {/* Apartado del resto: el rojo se reserva para el botón de
-                      confirmación dentro de la hoja, no para el que la abre. */}
-                  <div className="my-1 h-px bg-borde" />
-                  <MenuItem onClick={() => openSheet('delete')}>
-                    <span className="flex items-center gap-2">
-                      <TrashIcon size={13} />
-                      Eliminar vino
-                    </span>
-                  </MenuItem>
-                </div>
-              </>
-            )}
+              {/* Apartado del resto: el rojo se reserva para el botón de
+                  confirmación dentro de la hoja, no para el que la abre. */}
+              <div className="my-1 h-px bg-borde" />
+              <MenuItem onClick={() => openSheet('delete')}>
+                <span className="flex items-center gap-2">
+                  <TrashIcon size={13} />
+                  Eliminar vino
+                </span>
+              </MenuItem>
+            </div>
           </div>
         </div>
 
@@ -223,35 +216,35 @@ export function WineScreen({
           </div>
 
           <div className="flex min-w-0 grow flex-col gap-[6px] pt-[5px]">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-oro-oscuro uppercase">
+            <span className="text-[0.625rem] font-bold tracking-[0.2em] text-oro-oscuro uppercase">
               {wine.bodega}
             </span>
-            <h1 className="font-serif text-[31px] leading-[1.06] font-semibold tracking-tight text-crema">
+            <h1 className="font-serif text-[1.9375rem] leading-[1.06] font-semibold tracking-tight text-crema">
               {wine.nombre_vino}
             </h1>
             <div className="flex flex-wrap items-center gap-[9px] pt-[3px]">
-              <span className="text-[12.5px] font-semibold text-oro">{wine.varietal}</span>
+              <span className="text-[0.78125rem] font-semibold text-oro">{wine.varietal}</span>
               {year && (
                 <>
                   <Dot />
-                  <span className="cifra text-[12.5px] text-tenue-400">{year}</span>
+                  <span className="cifra text-[0.78125rem] text-tenue-400">{year}</span>
                 </>
               )}
               {wine.alcohol && (
                 <>
                   <Dot />
-                  <span className="cifra text-[12.5px] text-tenue-400">
+                  <span className="cifra text-[0.78125rem] text-tenue-400">
                     {formatAlcohol(wine.alcohol)}
                   </span>
                 </>
               )}
             </div>
             {wine.region && (
-              <span className="pt-[1px] text-[11.5px] text-tenue-600">{wine.region}</span>
+              <span className="pt-[1px] text-[0.71875rem] text-tenue-600">{wine.region}</span>
             )}
             {/* Sin etiqueta, es lo unico que la separa de la botella de al lado. */}
             {wine.distintivo && (
-              <span className="pt-[3px] text-[11.5px] font-semibold text-oro-oscuro">
+              <span className="pt-[3px] text-[0.71875rem] font-semibold text-oro-oscuro">
                 {wine.distintivo}
               </span>
             )}
@@ -261,14 +254,14 @@ export function WineScreen({
 
       <div className="relative mx-[22px] mb-5 flex items-center gap-[14px] rounded-xl border border-borde bg-gradient-to-br from-madera-700/90 to-madera-800/90 px-[18px] py-4">
         <div className="flex flex-col gap-[2px]">
-          <span className="text-[10.5px] font-bold tracking-[0.16em] text-tenue-500 uppercase">
+          <span className="text-[0.65625rem] font-bold tracking-[0.16em] text-tenue-500 uppercase">
             En cava
           </span>
           <div className="flex items-baseline gap-[6px]">
-            <span className="cifra font-serif text-[34px] leading-none font-semibold text-oro">
+            <span className="cifra font-serif text-[2.125rem] leading-none font-semibold text-oro">
               {wine.cantidad}
             </span>
-            <span className="text-[12px] text-tenue-600">
+            <span className="text-[0.75rem] text-tenue-600">
               {wine.cantidad === 1 ? 'botella' : 'botellas'}
             </span>
           </div>
@@ -296,7 +289,7 @@ export function WineScreen({
       {aviso && (
         <p
           role="alert"
-          className="relative mx-[22px] mb-5 rounded-[9px] border border-oro/30 bg-oro/5 p-3 text-[12px] leading-relaxed text-oro"
+          className="relative mx-[22px] mb-5 rounded-[9px] border border-oro/30 bg-oro/5 p-3 text-[0.75rem] leading-relaxed text-oro"
         >
           {aviso}
         </p>
@@ -311,10 +304,10 @@ export function WineScreen({
           className="relative mx-5 mb-[22px] flex h-[48px] items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.28)] transition-transform duration-150 active:scale-[0.985]"
         >
           <CorkscrewIcon size={17} />
-          <span className="text-[14px] font-bold">Descorchar una</span>
+          <span className="text-[0.875rem] font-bold">Descorchar una</span>
         </button>
       ) : (
-        <p className="relative mx-[22px] mb-[26px] rounded-xl border border-dashed border-borde-claro py-4 text-center text-[12.5px] text-tenue-600">
+        <p className="relative mx-[22px] mb-[26px] rounded-xl border border-dashed border-borde-claro py-4 text-center text-[0.78125rem] text-tenue-600">
           No queda stock de este vino.
         </p>
       )}
@@ -322,17 +315,17 @@ export function WineScreen({
       {catas.length > 0 && (
         <section className="relative mx-[22px] mb-8 flex flex-col">
           <div className="flex items-center gap-2 pb-[9px]">
-            <span className="text-[10.5px] font-bold tracking-[0.16em] text-tenue-500 uppercase">
+            <span className="text-[0.65625rem] font-bold tracking-[0.16em] text-tenue-500 uppercase">
               Catas anteriores
             </span>
             <div className="h-px grow bg-borde" />
             {promedio !== null && (
               <span className="flex items-center gap-[3px] text-oro">
                 <RatingGlassIcon size={11} filled />
-                <span className="cifra text-[10px] font-semibold">{formatPuntuacion(promedio)}</span>
+                <span className="cifra text-[0.625rem] font-semibold">{formatPuntuacion(promedio)}</span>
               </span>
             )}
-            <span className="cifra text-[10.5px] font-medium text-tenue-600">
+            <span className="cifra text-[0.65625rem] font-medium text-tenue-600">
               {catas.length}
             </span>
           </div>
@@ -445,6 +438,20 @@ export function WineScreen({
   )
 }
 
+/**
+ * Sin anchor positioning (Firefox < 147, Safari < 26) el popover saldria
+ * centrado en la pantalla: se lo pone a mano debajo del boton, alineado a la
+ * derecha.
+ */
+function ubicarSinAnchor(menu: HTMLElement, boton: HTMLElement | null) {
+  if (!boton || CSS.supports('position-area', 'block-end')) return
+  const r = boton.getBoundingClientRect()
+  menu.style.inset = 'auto'
+  menu.style.margin = '0'
+  menu.style.top = `${r.bottom + 4}px`
+  menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`
+}
+
 function MenuItem({
   onClick,
   children,
@@ -456,7 +463,7 @@ function MenuItem({
     <button
       type="button"
       onClick={onClick}
-      className="px-4 py-[10px] text-left text-[13px] font-medium text-crema-300"
+      className="px-4 py-[10px] text-left text-[0.8125rem] font-medium text-crema-300"
     >
       {children}
     </button>
@@ -504,8 +511,8 @@ function GuardaBand({ guarda }: { guarda: Guarda }) {
     >
       <GlassIcon size={15} className="shrink-0" />
       <div className="flex min-w-0 grow flex-col gap-[1px]">
-        <span className="text-[12.5px] font-semibold">{guarda.detalle}</span>
-        <span className="text-[10.5px] text-tenue-600">
+        <span className="text-[0.78125rem] font-semibold">{guarda.detalle}</span>
+        <span className="text-[0.65625rem] text-tenue-600">
           Estimado por varietal · <span className="cifra">{guarda.ventana.desde}</span>–
           <span className="cifra">{guarda.ventana.hasta}</span> años de guarda
         </span>
@@ -525,12 +532,12 @@ function Row({
 }) {
   return (
     <div className="flex justify-between gap-3">
-      <dt className="text-[10.5px] text-tenue-500">{label}</dt>
+      <dt className="text-[0.65625rem] text-tenue-500">{label}</dt>
       <dd
         className={
           mono
-            ? 'cifra truncate text-[10px] font-bold tracking-wide text-oro-oscuro'
-            : 'cifra truncate text-[10.5px] font-semibold text-crema-200'
+            ? 'cifra truncate text-[0.625rem] font-bold tracking-wide text-oro-oscuro'
+            : 'cifra truncate text-[0.65625rem] font-semibold text-crema-200'
         }
       >
         {value}
@@ -636,15 +643,15 @@ function TastingSheet({
   return (
     <Sheet onClose={onClose}>
       <div className="mb-5 flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+        <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
           {textos.rotulo}
         </span>
-        <h2 className="font-serif text-[23px] leading-tight font-semibold text-crema">
+        <h2 className="font-serif text-[1.4375rem] leading-tight font-semibold text-crema">
           {wine.nombre_vino}
         </h2>
         {modo === 'nota' && (
           // Es la contracara de "Corrige el inventario. No registra una cata."
-          <p className="pt-1 text-[12px] leading-relaxed text-tenue-500">
+          <p className="pt-1 text-[0.75rem] leading-relaxed text-tenue-500">
             Anota una cata sin descontar stock.
           </p>
         )}
@@ -654,14 +661,14 @@ function TastingSheet({
         {puntuar ? (
           <SelectorCopas valor={score} onChange={setScore} />
         ) : (
-          <p className="text-[12.5px] leading-relaxed text-tenue-500">
+          <p className="text-[0.78125rem] leading-relaxed text-tenue-500">
             Sin puntuar: queda anotado que se tomó, sin copas.
           </p>
         )}
         <button
           type="button"
           onClick={() => setPuntuar(!puntuar)}
-          className="text-[12px] font-semibold text-tenue-500 underline underline-offset-4"
+          className="text-[0.75rem] font-semibold text-tenue-500 underline underline-offset-4"
         >
           {puntuar ? 'No quiero puntuarlo' : 'Puntuarlo'}
         </button>
@@ -670,7 +677,7 @@ function TastingSheet({
       <div className="mb-4 flex flex-col gap-[6px]">
         <label
           htmlFor="cata-notas"
-          className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase"
+          className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase"
         >
           Notas
         </label>
@@ -687,7 +694,7 @@ function TastingSheet({
       <div className="mb-4 flex flex-col gap-[6px]">
         <label
           htmlFor="cata-maridaje"
-          className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase"
+          className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase"
         >
           Maridaje
         </label>
@@ -698,7 +705,7 @@ function TastingSheet({
             value={pairing}
             onChange={(event) => setPairing(event.target.value)}
             placeholder="Con qué lo tomaste"
-            className="w-full bg-transparent text-[14px] placeholder:text-tenue-700 focus:outline-none"
+            className="w-full bg-transparent text-[0.875rem] placeholder:text-tenue-700 focus:outline-none"
           />
         </div>
       </div>
@@ -706,7 +713,7 @@ function TastingSheet({
       <div className="mb-6 flex flex-col gap-[6px]">
         <label
           htmlFor="cata-fecha"
-          className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase"
+          className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase"
         >
           Cuándo lo tomaste
         </label>
@@ -716,14 +723,14 @@ function TastingSheet({
           value={dia}
           max={diaDe()}
           onChange={(event) => setDia(event.target.value)}
-          className="cifra h-[46px] rounded-[9px] border border-borde bg-madera-950/55 px-[14px] text-[14px] focus:border-oro/40 focus:outline-none"
+          className="cifra h-[46px] rounded-[9px] border border-borde bg-madera-950/55 px-[14px] text-[0.875rem] focus:border-oro/40 focus:outline-none"
         />
       </div>
 
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] text-crema-300"
+          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] text-crema-300"
         >
           {error}
         </p>
@@ -733,7 +740,7 @@ function TastingSheet({
         // La confirmacion reemplaza a la botonera en vez de abrir otra hoja
         // encima: dos hojas apiladas sobre el mismo dato se leen mal.
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] leading-relaxed text-crema-300">
+          <p className="text-[0.8125rem] leading-relaxed text-crema-300">
             Se borra del histórico y no se puede deshacer.{' '}
             <span className="text-tenue-500">
               El stock del vino no cambia: esa botella se tomó igual.
@@ -744,7 +751,7 @@ function TastingSheet({
               type="button"
               onClick={borrar}
               disabled={saving}
-              className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl border border-borra-600 px-5 text-[14px] font-semibold text-borra-600 disabled:opacity-60"
+              className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl border border-borra-600 px-5 text-[0.875rem] font-semibold text-borra-600 disabled:opacity-60"
             >
               {saving ? <SpinnerIcon className="animate-spin" /> : <TrashIcon size={15} />}
               Borrar
@@ -753,7 +760,7 @@ function TastingSheet({
               type="button"
               onClick={() => setBorrando(false)}
               disabled={saving}
-              className="h-13 grow rounded-xl border border-borde-claro text-[14px] font-semibold text-tenue-400"
+              className="h-13 grow rounded-xl border border-borde-claro text-[0.875rem] font-semibold text-tenue-400"
             >
               Cancelar
             </button>
@@ -766,7 +773,7 @@ function TastingSheet({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[14px] font-semibold text-tenue-400"
+              className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[0.875rem] font-semibold text-tenue-400"
             >
               Cancelar
             </button>
@@ -779,12 +786,12 @@ function TastingSheet({
               {saving ? (
                 <>
                   <SpinnerIcon className="animate-spin" />
-                  <span className="text-[14px]">{textos.enCurso}</span>
+                  <span className="text-[0.875rem]">{textos.enCurso}</span>
                 </>
               ) : (
                 <>
                   <CheckIcon size={17} />
-                  <span className="text-[14px]">{accion}</span>
+                  <span className="text-[0.875rem]">{accion}</span>
                 </>
               )}
             </button>
@@ -795,7 +802,7 @@ function TastingSheet({
               type="button"
               onClick={() => setBorrando(true)}
               disabled={saving}
-              className="self-center text-[12px] font-semibold text-tenue-500 underline underline-offset-4"
+              className="self-center text-[0.75rem] font-semibold text-tenue-500 underline underline-offset-4"
             >
               Borrar esta cata
             </button>
@@ -878,10 +885,10 @@ function EditSheet({
   return (
     <Sheet onClose={onClose}>
       <div className="mb-5 flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+        <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
           Editar
         </span>
-        <h2 className="font-serif text-[23px] leading-tight font-semibold text-crema">
+        <h2 className="font-serif text-[1.4375rem] leading-tight font-semibold text-crema">
           {wine.nombre_vino}
         </h2>
       </div>
@@ -936,13 +943,13 @@ function EditSheet({
 
         {/* La inmutabilidad del código tiene que verse, no deducirse. */}
         <div className="flex flex-col gap-[6px]">
-          <span className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase">
+          <span className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase">
             Código
           </span>
-          <div className="cifra flex h-[46px] items-center rounded-[9px] border border-borde bg-madera-950/30 px-[14px] text-[15px] font-medium text-tenue-600">
+          <div className="cifra flex h-[46px] items-center rounded-[9px] border border-borde bg-madera-950/30 px-[14px] text-[0.9375rem] font-medium text-tenue-600">
             {wine.codigo_vino}
           </div>
-          <span className="text-[10.5px] text-tenue-600">
+          <span className="text-[0.65625rem] text-tenue-600">
             No cambia aunque edites la bodega, el varietal o la añada.
           </span>
         </div>
@@ -951,7 +958,7 @@ function EditSheet({
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] text-crema-300"
+          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] text-crema-300"
         >
           {error}
         </p>
@@ -962,7 +969,7 @@ function EditSheet({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[14px] font-semibold text-tenue-400"
+          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[0.875rem] font-semibold text-tenue-400"
         >
           Cancelar
         </button>
@@ -975,12 +982,12 @@ function EditSheet({
           {saving ? (
             <>
               <SpinnerIcon className="animate-spin" />
-              <span className="text-[14px]">Guardando…</span>
+              <span className="text-[0.875rem]">Guardando…</span>
             </>
           ) : (
             <>
               <CheckIcon size={17} />
-              <span className="text-[14px]">Guardar cambios</span>
+              <span className="text-[0.875rem]">Guardar cambios</span>
             </>
           )}
         </button>
@@ -1022,15 +1029,15 @@ function StockSheet({
   return (
     <Sheet onClose={onClose}>
       <div className="mb-5 flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+        <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
           Stock
         </span>
-        <h2 className="font-serif text-[23px] leading-tight font-semibold text-crema">
+        <h2 className="font-serif text-[1.4375rem] leading-tight font-semibold text-crema">
           {wine.nombre_vino}
         </h2>
         {/* Son dos formas distintas de bajar el stock y confundirlas arruina el
             histórico, así que se dice con todas las letras. */}
-        <p className="pt-1 text-[12px] leading-relaxed text-tenue-500">
+        <p className="pt-1 text-[0.75rem] leading-relaxed text-tenue-500">
           Corrige el inventario. No registra una cata.
         </p>
       </div>
@@ -1044,10 +1051,10 @@ function StockSheet({
           <MinusIcon />
         </Stepper>
         <div className="flex w-[92px] flex-col items-center gap-[2px]">
-          <span className="cifra font-serif text-[40px] leading-none font-semibold text-oro">
+          <span className="cifra font-serif text-[2.5rem] leading-none font-semibold text-oro">
             {result}
           </span>
-          <span className="cifra text-[11px] text-tenue-600">
+          <span className="cifra text-[0.6875rem] text-tenue-600">
             {delta === 0 ? 'sin cambios' : delta > 0 ? `+${delta}` : String(delta)}
           </span>
         </div>
@@ -1059,7 +1066,7 @@ function StockSheet({
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] text-crema-300"
+          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] text-crema-300"
         >
           {error}
         </p>
@@ -1070,7 +1077,7 @@ function StockSheet({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[14px] font-semibold text-tenue-400"
+          className="h-13 shrink-0 rounded-xl border border-borde-claro px-5 text-[0.875rem] font-semibold text-tenue-400"
         >
           Cancelar
         </button>
@@ -1083,12 +1090,12 @@ function StockSheet({
           {saving ? (
             <>
               <SpinnerIcon className="animate-spin" />
-              <span className="text-[14px]">Guardando…</span>
+              <span className="text-[0.875rem]">Guardando…</span>
             </>
           ) : (
             <>
               <CheckIcon size={17} />
-              <span className="text-[14px]">Guardar stock</span>
+              <span className="text-[0.875rem]">Guardar stock</span>
             </>
           )}
         </button>
@@ -1126,15 +1133,15 @@ function DeleteSheet({
   return (
     <Sheet onClose={onClose}>
       <div className="mb-4 flex flex-col gap-1">
-        <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+        <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
           Eliminar
         </span>
-        <h2 className="font-serif text-[23px] leading-tight font-semibold text-crema">
+        <h2 className="font-serif text-[1.4375rem] leading-tight font-semibold text-crema">
           {wine.nombre_vino}
         </h2>
       </div>
 
-      <p className="mb-5 text-[13px] leading-relaxed text-crema-300">
+      <p className="mb-5 text-[0.8125rem] leading-relaxed text-crema-300">
         {wine.cantidad > 0 && (
           <>
             Todavía {wine.cantidad === 1 ? 'queda' : 'quedan'}{' '}
@@ -1157,7 +1164,7 @@ function DeleteSheet({
       {error && (
         <p
           role="alert"
-          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] text-crema-300"
+          className="mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] text-crema-300"
         >
           {error}
         </p>
@@ -1170,7 +1177,7 @@ function DeleteSheet({
           type="button"
           onClick={submit}
           disabled={saving}
-          className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl border border-borra-600 px-5 text-[14px] font-semibold text-borra-600 disabled:opacity-60"
+          className="flex h-13 shrink-0 items-center justify-center gap-2 rounded-xl border border-borra-600 px-5 text-[0.875rem] font-semibold text-borra-600 disabled:opacity-60"
         >
           {saving ? <SpinnerIcon className="animate-spin" /> : <TrashIcon size={15} />}
           Eliminar
@@ -1179,7 +1186,7 @@ function DeleteSheet({
           type="button"
           onClick={onClose}
           disabled={saving}
-          className="h-13 grow rounded-xl border border-borde-claro text-[14px] font-semibold text-tenue-400"
+          className="h-13 grow rounded-xl border border-borde-claro text-[0.875rem] font-semibold text-tenue-400"
         >
           Cancelar
         </button>

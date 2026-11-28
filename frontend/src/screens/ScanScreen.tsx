@@ -296,10 +296,10 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           <ChevronLeftIcon />
         </button>
         <div className="flex flex-col gap-[2px]">
-          <h1 className="font-serif text-[26px] leading-[1.1] font-semibold text-crema">
+          <h1 className="font-serif text-[1.625rem] leading-[1.1] font-semibold text-crema">
             Nueva botella
           </h1>
-          <span className="text-[10px] font-semibold tracking-[0.14em] text-tenue-600 uppercase">
+          <span className="text-[0.625rem] font-semibold tracking-[0.14em] text-tenue-600 uppercase">
             {sinEtiqueta
               ? 'Sin etiqueta, a mano'
               : pendiente && stage === 'form'
@@ -350,7 +350,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                 <span className="flex h-14 w-14 items-center justify-center rounded-full border border-borde-claro text-oro">
                   <CameraIcon size={22} />
                 </span>
-                <span className="text-[13px] leading-relaxed font-medium text-crema-300">
+                <span className="text-[0.8125rem] leading-relaxed font-medium text-crema-300">
                   Tocá para sacar la foto
                 </span>
               </button>
@@ -359,7 +359,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
               <button
                 type="button"
                 onClick={() => galeria.current?.click()}
-                className="flex items-center gap-[6px] text-[11.5px] font-medium text-tenue-400"
+                className="flex items-center gap-[6px] text-[0.71875rem] font-medium text-tenue-400"
               >
                 <ImageIcon size={13} />
                 Elegir de la galería
@@ -370,7 +370,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                   setSinEtiqueta(true)
                   setStage('form')
                 }}
-                className="text-[11.5px] font-medium text-tenue-500 underline decoration-borde-claro underline-offset-4"
+                className="text-[0.71875rem] font-medium text-tenue-500 underline decoration-borde-claro underline-offset-4"
               >
                 No tiene etiqueta
               </button>
@@ -380,7 +380,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           {stage === 'reading' && (
             <div className="absolute inset-0 flex items-center justify-center gap-[10px] bg-madera-900/85 backdrop-blur-[1px]">
               <SpinnerIcon className="animate-spin text-oro" />
-              <span className="text-[12.5px] text-crema-300">Leyendo la etiqueta…</span>
+              <span className="text-[0.78125rem] text-crema-300">Leyendo la etiqueta…</span>
             </div>
           )}
 
@@ -391,7 +391,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
               {Object.values(read).some(Boolean) && (
                 <div className="absolute bottom-[10px] left-[10px] z-2 flex items-center gap-[6px] rounded-full bg-[#1a1512]/90 py-[5px] pr-[11px] pl-2">
                   <CheckIcon size={11} className="text-[#9dba7c]" />
-                  <span className="text-[10.5px] font-bold tracking-[0.1em] text-[#cfe0b8] uppercase">
+                  <span className="text-[0.65625rem] font-bold tracking-[0.1em] text-[#cfe0b8] uppercase">
                     Etiqueta leída
                   </span>
                 </div>
@@ -411,7 +411,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                   className="flex items-center gap-[6px] rounded-full bg-[#1a1512]/85 py-[5px] pr-[11px] pl-2 text-[#e8c987]"
                 >
                   <RetryIcon size={12} />
-                  <span className="text-[10.5px] font-bold">Otra foto</span>
+                  <span className="text-[0.65625rem] font-bold">Otra foto</span>
                 </button>
               </div>
             </>
@@ -421,13 +421,13 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
 
       {pendiente && stage === 'capture' && (
         <div className="mx-[22px] mb-4 flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate font-serif text-[16px] font-semibold text-crema">
+          <span className="min-w-0 truncate font-serif text-[1rem] font-semibold text-crema">
             {pendiente.nombre_vino}
           </span>
           <button
             type="button"
             onClick={() => setStage('form')}
-            className="shrink-0 text-[12px] font-semibold text-tenue-500 underline underline-offset-4"
+            className="shrink-0 text-[0.75rem] font-semibold text-tenue-500 underline underline-offset-4"
           >
             Completar a mano
           </button>
@@ -437,7 +437,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
       {error && (
         <p
           role="alert"
-          className="mx-[22px] mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[12px] leading-relaxed text-crema-300"
+          className="mx-[22px] mb-4 rounded-[9px] border border-borra-600/40 bg-borra-800/20 p-3 text-[0.75rem] leading-relaxed text-crema-300"
         >
           {error}
         </p>
@@ -451,7 +451,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
               sumar o guardar aparte cambia que boton se toca al final. */}
           {avisarDuplicado && candidato && (
             <div className="flex flex-col gap-[11px] rounded-[11px] border border-oro/35 bg-oro/6 p-[14px]">
-              <span className="text-[10.5px] font-bold tracking-[0.16em] text-oro uppercase">
+              <span className="text-[0.65625rem] font-bold tracking-[0.16em] text-oro uppercase">
                 Esto ya está en tu cava
               </span>
 
@@ -468,23 +468,23 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                   />
                 </div>
                 <div className="flex min-w-0 grow flex-col gap-px">
-                  <span className="truncate text-[10px] font-bold tracking-[0.12em] text-tenue-500 uppercase">
+                  <span className="truncate text-[0.625rem] font-bold tracking-[0.12em] text-tenue-500 uppercase">
                     {candidato.bodega}
                   </span>
-                  <span className="truncate font-serif text-[15px] leading-[1.15] font-semibold text-crema">
+                  <span className="truncate font-serif text-[0.9375rem] leading-[1.15] font-semibold text-crema">
                     {candidato.nombre_vino}
                   </span>
-                  <span className="cifra truncate text-[10.5px] text-tenue-500">
+                  <span className="cifra truncate text-[0.65625rem] text-tenue-500">
                     {candidato.varietal} · {candidato.anada}
                     {candidato.ubicacion ? ` · ${candidato.ubicacion}` : ''}
                   </span>
                 </div>
-                <span className="cifra shrink-0 font-serif text-[16px] leading-none font-semibold text-oro">
+                <span className="cifra shrink-0 font-serif text-[1rem] leading-none font-semibold text-oro">
                   {candidato.cantidad}
                 </span>
               </div>
 
-              <p className="text-[11px] leading-relaxed text-tenue-500">
+              <p className="text-[0.6875rem] leading-relaxed text-tenue-500">
                 Coinciden la bodega, la uva y la añada. Si es esta misma botella
                 conviene sumarla al stock que ya está; si es otra etiqueta,
                 guardala aparte.
@@ -495,7 +495,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                   type="button"
                   onClick={handleSumar}
                   disabled={stage === 'saving'}
-                  className="flex h-10 grow items-center justify-center gap-[7px] rounded-[9px] bg-borra-600 text-[12.5px] font-bold text-madera-700 disabled:opacity-60"
+                  className="flex h-10 grow items-center justify-center gap-[7px] rounded-[9px] bg-borra-600 text-[0.78125rem] font-bold text-madera-700 disabled:opacity-60"
                 >
                   <PlusIcon size={12} />
                   Sumar {form.cantidad} a esta
@@ -504,7 +504,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                   type="button"
                   onClick={() => setDescartado(candidato.codigo_vino)}
                   disabled={stage === 'saving'}
-                  className="h-10 shrink-0 rounded-[9px] border border-borde-claro px-4 text-[12.5px] font-semibold text-tenue-400"
+                  className="h-10 shrink-0 rounded-[9px] border border-borde-claro px-4 text-[0.78125rem] font-semibold text-tenue-400"
                 >
                   Es otra
                 </button>
@@ -564,7 +564,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
             {/* La graduacion casi nunca esta en la cara principal, asi que este
                 campo queda vacio de entrada y conviene decir por que. */}
             {!read.alcohol && !sinEtiqueta && (
-              <span className="-mt-[8px] text-[10.5px] leading-relaxed text-tenue-600">
+              <span className="-mt-[8px] text-[0.65625rem] leading-relaxed text-tenue-600">
                 La graduación suele estar en la contraetiqueta.
               </span>
             )}
@@ -580,7 +580,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
                 aria-label={`Cantidad: ${form.cantidad}`}
                 className="flex h-[46px] items-center justify-between rounded-[9px] border border-borde bg-madera-950/55 pr-[9px] pl-[14px]"
               >
-                <span className="text-[15px] font-semibold text-crema">
+                <span className="text-[0.9375rem] font-semibold text-crema">
                   {form.cantidad}
                 </span>
                 <div className="flex gap-[5px]">
@@ -628,7 +628,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           <div className="flex flex-col gap-[6px]">
             <div className="flex items-center gap-[7px]">
               <FieldLabel htmlFor="scan-precio">Precio</FieldLabel>
-              <span className="text-[10.5px] font-medium text-tenue-700">· opcional</span>
+              <span className="text-[0.65625rem] font-medium text-tenue-700">· opcional</span>
             </div>
             <div
               className={`flex h-[46px] items-center gap-2 rounded-[9px] border bg-madera-950/55 px-[14px] ${
@@ -649,7 +649,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
               />
             </div>
             {precioInvalido && (
-              <span className="text-[10.5px] text-borra-600">
+              <span className="text-[0.65625rem] text-borra-600">
                 Un número, como 15.000 o 12.500,50.
               </span>
             )}
@@ -658,10 +658,10 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           <div className="mt-1 flex items-center gap-[11px] rounded-[9px] border border-dashed border-borde-claro bg-oro/6 p-[13px]">
             <BarcodeIcon className="shrink-0 text-oro-oscuro" />
             <div className="flex flex-col gap-[2px]">
-              <span className="text-[10.5px] font-bold tracking-[0.14em] text-tenue-500 uppercase">
+              <span className="text-[0.65625rem] font-bold tracking-[0.14em] text-tenue-500 uppercase">
                 Código
               </span>
-              <span className="text-[12.5px] leading-snug text-tenue-400">
+              <span className="text-[0.78125rem] leading-snug text-tenue-400">
                 Se asigna al guardar, según bodega, varietal y añada.
               </span>
             </div>
@@ -676,7 +676,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           {saveError && (
             <p
               role="alert"
-              className="rounded-[9px] border border-borra-600/40 bg-borra-800/20 px-3 py-[9px] text-[11.5px] leading-relaxed text-crema-300"
+              className="rounded-[9px] border border-borra-600/40 bg-borra-800/20 px-3 py-[9px] text-[0.71875rem] leading-relaxed text-crema-300"
             >
               {saveError}
             </p>
@@ -685,7 +685,7 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
           {/* Un boton gris sin motivo deja varado: la alcohol casi nunca la lee
               la IA, asi que el que falta suele ser ese. */}
           {!complete && (
-            <p className="text-center text-[11px] leading-relaxed text-tenue-500">
+            <p className="text-center text-[0.6875rem] leading-relaxed text-tenue-500">
               Falta completar{' '}
               <span className="font-semibold text-oro">{faltan.join(', ')}</span>.
             </p>
@@ -700,12 +700,12 @@ export function ScanScreen({ wines, onCancel, onSaved, pendiente }: Props) {
             {stage === 'saving' ? (
               <>
                 <SpinnerIcon className="animate-spin" />
-                <span className="text-[14px]">Guardando…</span>
+                <span className="text-[0.875rem]">Guardando…</span>
               </>
             ) : (
               <>
                 <CheckIcon size={17} />
-                <span className="text-[14px]">Guardar en la cava</span>
+                <span className="text-[0.875rem]">Guardar en la cava</span>
               </>
             )}
           </button>

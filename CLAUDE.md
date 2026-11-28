@@ -150,6 +150,13 @@ está en `ignore_changes`: si `terraform plan` propone tocarla, algo se rompió.
 - **El SA del backend no se renombra.** Renombrarlo es borrarlo y crear otro,
   lo que invalida `credentials.json` y el Sheet compartido. Por eso
   `backend_service_account_id` está aparte de `service_name`.
+- **La CSP del frontend lista los orígenes a mano** (`csp()` en
+  `frontend/vite.config.ts`): la API sale de `VITE_API_BASE`, las fotos de
+  `storage.googleapis.com`. Un origen nuevo que no se sume ahí falla en
+  silencio: la foto no carga o el fetch se corta, sin más aviso que la consola.
+- **El deploy del backend exige un push a este repo.** `head_branch` es el
+  nombre de la rama de quien abre el PR: un fork con su propia `main` pasaba
+  el filtro y salía a producción.
 - **`gcloud builds submit` sin `--async` falla** con la imagen ya construida si
   no puede leer los logs. Por eso el workflow lanza y consulta el estado.
 

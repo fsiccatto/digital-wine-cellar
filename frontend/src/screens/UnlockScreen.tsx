@@ -40,10 +40,10 @@ export function UnlockScreen({ onUnlocked }: Props) {
       >
         <div className="flex flex-col items-center gap-2">
           <VineSprigIcon size={44} />
-          <h1 className="font-serif text-[28px] leading-none font-semibold text-crema">
+          <h1 className="font-serif text-[1.75rem] leading-none font-semibold text-crema">
             La Bodega
           </h1>
-          <p className="text-center text-[12.5px] leading-relaxed text-tenue-500">
+          <p className="text-center text-[0.78125rem] leading-relaxed text-tenue-500">
             Poné la clave para entrar a tu cava.
           </p>
         </div>
@@ -61,7 +61,7 @@ export function UnlockScreen({ onUnlocked }: Props) {
           {error && (
             <p
               role="alert"
-              className="text-center text-[11.5px] leading-relaxed text-borra-600"
+              className="text-center text-[0.71875rem] leading-relaxed text-borra-600"
             >
               {error}
             </p>
@@ -71,7 +71,7 @@ export function UnlockScreen({ onUnlocked }: Props) {
         <button
           type="submit"
           disabled={!value.trim() || checking}
-          className="flex h-[46px] w-full items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-[14px] font-bold text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.26)] transition-transform duration-150 active:scale-[0.985] disabled:bg-borde disabled:text-tenue-600 disabled:shadow-none"
+          className="flex h-[46px] w-full items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-[0.875rem] font-bold text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.26)] transition-transform duration-150 active:scale-[0.985] disabled:bg-borde disabled:text-tenue-600 disabled:shadow-none"
         >
           {checking ? (
             <>

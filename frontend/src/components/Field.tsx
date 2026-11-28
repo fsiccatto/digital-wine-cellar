@@ -10,7 +10,7 @@ export function SectionLabel({
 }) {
   return (
     <div className={`flex items-center gap-[11px] ${className}`}>
-      <span className="text-[10.5px] font-bold tracking-[0.2em] text-tenue-500 uppercase">
+      <span className="text-[0.65625rem] font-bold tracking-[0.2em] text-tenue-500 uppercase">
         {children}
       </span>
       <div className="h-px grow bg-gradient-to-r from-borde to-transparent" />
@@ -30,7 +30,7 @@ export function FieldLabel({
   children: React.ReactNode
   htmlFor?: string
 }) {
-  const clases = 'text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase'
+  const clases = 'text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase'
   return htmlFor ? (
     <label htmlFor={htmlFor} className={clases}>
       {children}
@@ -76,10 +76,10 @@ export function Field({
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         {read && <CheckIcon size={12} className="text-vina" />}
         {opcional && (
-          <span className="text-[10.5px] font-medium text-tenue-700">· opcional</span>
+          <span className="text-[0.65625rem] font-medium text-tenue-700">· opcional</span>
         )}
         {missing && (
-          <span className="text-[10.5px] font-bold tracking-[0.06em] text-oro">
+          <span className="text-[0.65625rem] font-bold tracking-[0.06em] text-oro">
             · completar
           </span>
         )}
@@ -106,7 +106,7 @@ export function Field({
         />
       </div>
       {invalid && hint && (
-        <span id={idPista} className="text-[10.5px] text-borra-600">
+        <span id={idPista} className="text-[0.65625rem] text-borra-600">
           {hint}
         </span>
       )}

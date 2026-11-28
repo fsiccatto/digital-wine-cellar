@@ -78,14 +78,12 @@ input[type='search']::-webkit-search-cancel-button {
   padding-bottom: calc(26px + env(safe-area-inset-bottom));
 }
 
-/* Scroll horizontal sin la barra a la vista: el gesto tactil se conserva, lo
-   que se va es el riel gris que en desktop parte el diseño al medio. */
-.sin-barra {
-  scrollbar-width: none;
-}
-
-.sin-barra::-webkit-scrollbar {
-  display: none;
+/* Solo tema claro: los controles nativos (checkbox, fecha, barras de scroll)
+   toman el papel y el acento vino en vez del azul del sistema. */
+:root {
+  color-scheme: light;
+  accent-color: var(--color-borra-600);
+  scrollbar-color: var(--color-tenue-600) transparent;
 }
 
 body {
@@ -93,7 +91,41 @@ body {
   background: var(--color-madera-900);
   color: var(--color-crema-200);
   font-family: var(--font-sans);
+  /* x-height de Karla (y abajo de Cormorant), medida del archivo: el fallback
+     se escala a la misma altura y el texto no salta cuando carga la fuente. */
+  font-size-adjust: 0.478;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-serif {
+  font-size-adjust: 0.386;
+}
+
+/* El fondo no se mueve detras de una hoja. Pide los dos: el velo no es
+   contenedor de scroll si no se le da overflow. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* El menu de la ficha, debajo de su boton. Sin anchor positioning lo ubica
+   `ubicarSinAnchor` en WineScreen. */
+.ancla-menu {
+  anchor-name: --ancla-menu;
+}
+
+@supports (position-area: block-end) {
+  .menu-acciones {
+    position-anchor: --ancla-menu;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
+    inset: auto;
+    margin: 0.25rem 0 0;
+  }
 }
 
 /* Textura de papel: fibra tenue en lugar de las vetas de madera. */

@@ -12,10 +12,10 @@ export function SelectorCopas({
   return (
     <div className="flex flex-col gap-[9px]">
       <div className="flex items-baseline gap-2">
-        <span className="text-[10px] font-bold tracking-[0.13em] text-tenue-500 uppercase">
+        <span className="text-[0.625rem] font-bold tracking-[0.13em] text-tenue-500 uppercase">
           Puntuación
         </span>
-        <span className="text-[10.5px] text-tenue-600">tocá dos veces para media copa</span>
+        <span className="text-[0.65625rem] text-tenue-600">tocá dos veces para media copa</span>
       </div>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map((copa) => {
@@ -32,7 +32,7 @@ export function SelectorCopas({
             </button>
           )
         })}
-        <span className="cifra ml-1 self-center font-serif text-[19px] font-semibold text-oro">
+        <span className="cifra ml-1 self-center font-serif text-[1.1875rem] font-semibold text-oro">
           {formatPuntuacion(valor)}
         </span>
       </div>

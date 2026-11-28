@@ -6,7 +6,7 @@ export function CopaCargando() {
   return (
     <div className="brota flex flex-col items-center gap-3 py-6">
       <Copa />
-      <p role="status" className="font-serif text-[16px] italic text-tenue-500">
+      <p role="status" className="font-serif text-[1rem] italic text-tenue-500">
         Abriendo la cava…
       </p>
     </div>

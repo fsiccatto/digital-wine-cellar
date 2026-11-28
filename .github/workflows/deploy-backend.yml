@@ -32,7 +32,7 @@ jobs:
       desplegar: ${{ steps.chequeo.outputs.desplegar }}
       sha: ${{ steps.chequeo.outputs.sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           # Sin esto se clona main; hace falta el commit exacto que probo CI.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -46,6 +46,15 @@ jobs:
           # A mano (workflow_dispatch) se despliega siempre.
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "desplegar=si" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # head_branch es el nombre de la rama de quien abre el PR: un fork con
+          # su propia `main` pasaba el filtro de abajo y salia a produccion.
+          if [ "${{ github.event.workflow_run.event }}" != "push" ] ||
+             [ "${{ github.event.workflow_run.head_repository.full_name }}" != "${{ github.repository }}" ]; then
+            echo "No es un push a este repo: no se despliega."
+            echo "desplegar=no" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -83,7 +92,7 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ needs.decidir.outputs.sha }}
 
@@ -94,12 +103,12 @@ jobs:
             exit 1
           fi
 
-      - uses: google-github-actions/auth@v3
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SA }}
 
-      - uses: google-github-actions/setup-gcloud@v3
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
       - name: Construir la imagen
         # El tag es el SHA del commit: cada revision se rastrea hasta su codigo

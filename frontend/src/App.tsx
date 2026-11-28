@@ -381,7 +381,7 @@ function Pestaña({
     >
       <Icono className={activa ? 'text-oro' : 'text-tenue-600'} />
       <span
-        className={`text-[10px] tracking-[0.1em] uppercase ${
+        className={`text-[0.625rem] tracking-[0.1em] uppercase ${
           activa ? 'font-bold text-oro' : 'font-semibold text-tenue-600'
         }`}
       >
