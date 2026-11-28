@@ -42,13 +42,15 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
           # URL del backend en Cloud Run; se define en Settings > Variables.
           VITE_API_BASE: ${{ vars.VITE_API_BASE }}
-          # Opcional: sin client id la app sigue pidiendo la clave compartida.
+          # Cliente OAuth de "Acceder con Google": sin el no hay como entrar.
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
         run: |
-          if [ -z "$VITE_API_BASE" ]; then
-            echo "::error::Falta la variable VITE_API_BASE (Settings > Secrets and variables > Actions > Variables)."
-            exit 1
-          fi
+          for var in VITE_API_BASE VITE_GOOGLE_CLIENT_ID; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Falta la variable $var (Settings > Secrets and variables > Actions > Variables)."
+              exit 1
+            fi
+          done
           npm run build
 
       - name: SPA fallback

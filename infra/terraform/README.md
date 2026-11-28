@@ -14,8 +14,8 @@ Después del primer `apply`, los deploys salen solos por
 - El repositorio de Artifact Registry donde CI publica la imagen
 - El bucket privado de fotos de etiqueta, y el permiso de la app sobre él
 - La Service Account del backend
-- Los secretos `app-token`, `gemini-api-key` y `sheets-credentials` (los
-  contenedores; los valores se cargan a mano, ver abajo)
+- Los secretos `gemini-api-key` y `sheets-credentials` (los contenedores;
+  los valores se cargan a mano, ver abajo)
 - El secreto `session-secret`, con valor generado por Terraform: firma las
   sesiones de quien entra con Google
 - El servicio de Cloud Run, con `max_instances = 1`
@@ -50,12 +50,8 @@ tiene sentido automatizar:
 
    ```bash
    printf '%s' "TU_API_KEY" | gcloud secrets versions add gemini-api-key --data-file=-
-   openssl rand -base64 32 | tr -d '\n' | gcloud secrets versions add app-token --data-file=-
    gcloud secrets versions add sheets-credentials --data-file=backend/credentials.json
    ```
-
-   Sin `app-token` el backend **no arranca** en Cloud Run: prefiere fallar
-   antes que publicar la cava abierta.
 
 4. **Compartir la planilla.** Como Editor, con la cuenta que devuelve
    `terraform output backend_service_account`. Es el paso que más se olvida:
@@ -70,10 +66,11 @@ tiene sentido automatizar:
    | `GCP_WIF_PROVIDER` | `terraform output -raw workload_identity_provider` |
    | `GCP_DEPLOY_SA` | `terraform output -raw deployer_service_account` |
    | `GCP_ARTIFACT_REPO` | `terraform output -raw artifact_repository_url` (solo el último segmento) |
-   | `VITE_GOOGLE_CLIENT_ID` | el client id del paso 6 (opcional) |
+   | `VITE_GOOGLE_CLIENT_ID` | el client id del paso 6 |
 
-6. **El cliente OAuth para entrar con Google** (opcional). Google no tiene API
-   para crearlo, así que va por la consola, en *Google Auth Platform*:
+6. **El cliente OAuth para entrar con Google**, la única forma de entrar a la
+   app. Google no tiene API para crearlo, así que va por la consola, en
+   *Google Auth Platform*:
 
    - **Branding:** nombre de la app y tu email de soporte.
    - **Audience:** *External*, y dejarla en **Testing** con tus cuentas como
@@ -83,8 +80,9 @@ tiene sentido automatizar:
      *Authorized JavaScript origins*. Sin redirect URIs.
 
    El client id va en `google_client_id` de `terraform.tfvars`, junto con
-   `allowed_emails`, y en la variable `VITE_GOOGLE_CLIENT_ID` del repo. Con
-   `google_client_id` vacío el login queda apagado y vale solo la clave.
+   `allowed_emails`, y en la variable `VITE_GOOGLE_CLIENT_ID` del repo. Sin
+   login configurado el backend **no arranca** en Cloud Run: prefiere fallar
+   antes que publicar la cava abierta.
 
 ## Uso
 

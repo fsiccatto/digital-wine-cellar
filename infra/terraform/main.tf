@@ -113,24 +113,6 @@ resource "google_secret_manager_secret" "gemini_api_key" {
   depends_on = [google_project_service.required]
 }
 
-# Clave compartida para entrar a la app. El backend aborta el arranque en
-# Cloud Run si esta vacia, asi que el secreto tiene que existir siempre.
-resource "google_secret_manager_secret" "app_token" {
-  secret_id = var.app_token_secret_id
-
-  replication {
-    auto {}
-  }
-
-  depends_on = [google_project_service.required]
-}
-
-resource "google_secret_manager_secret_iam_member" "app_token_accessor" {
-  secret_id = google_secret_manager_secret.app_token.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${google_service_account.backend.email}"
-}
-
 # Firma las sesiones de quien entra con Google. Lo genera Terraform, asi que a
 # diferencia de los otros secretos su valor SI queda en el state (que vive en
 # un bucket privado). Rotarlo cierra todas las sesiones:
@@ -159,12 +141,6 @@ resource "google_secret_manager_secret_iam_member" "session_secret_accessor" {
   secret_id = google_secret_manager_secret.session_secret.id
   role      = "roles/secretmanager.secretAccessor"
   member    = "serviceAccount:${google_service_account.backend.email}"
-}
-
-locals {
-  # El backend aborta si el login con Google queda a medias: sin client id no
-  # se inyecta nada de esto.
-  login_google = var.google_client_id != ""
 }
 
 resource "google_secret_manager_secret_iam_member" "sheets_credentials_accessor" {
@@ -256,36 +232,23 @@ resource "google_cloud_run_v2_service" "backend" {
         }
       }
 
+      # Entrar con Google. Sin esto el backend no arranca en Cloud Run.
       env {
-        name = "APP_TOKEN"
+        name  = "GOOGLE_CLIENT_ID"
+        value = var.google_client_id
+      }
+
+      env {
+        name  = "ALLOWED_EMAILS"
+        value = join(",", var.allowed_emails)
+      }
+
+      env {
+        name = "SESSION_SECRET"
         value_source {
           secret_key_ref {
-            secret  = google_secret_manager_secret.app_token.secret_id
+            secret  = google_secret_manager_secret.session_secret.secret_id
             version = "latest"
-          }
-        }
-      }
-
-      dynamic "env" {
-        for_each = local.login_google ? {
-          GOOGLE_CLIENT_ID = var.google_client_id
-          ALLOWED_EMAILS   = join(",", var.allowed_emails)
-        } : {}
-        content {
-          name  = env.key
-          value = env.value
-        }
-      }
-
-      dynamic "env" {
-        for_each = local.login_google ? [1] : []
-        content {
-          name = "SESSION_SECRET"
-          value_source {
-            secret_key_ref {
-              secret  = google_secret_manager_secret.session_secret.secret_id
-              version = "latest"
-            }
           }
         }
       }
@@ -315,7 +278,6 @@ resource "google_cloud_run_v2_service" "backend" {
     google_project_service.required,
     google_secret_manager_secret_iam_member.sheets_credentials_accessor,
     google_secret_manager_secret_iam_member.gemini_api_key_accessor,
-    google_secret_manager_secret_iam_member.app_token_accessor,
     # Una revision que apunta a un secreto sin version no arranca.
     google_secret_manager_secret_iam_member.session_secret_accessor,
     google_secret_manager_secret_version.session_secret,

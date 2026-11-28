@@ -54,7 +54,7 @@ def verificar(token: str | None, ahora: float | None = None) -> str | None:
         return None
     _, payload, firma = partes
 
-    # Tiempo constante, por lo mismo que la clave compartida.
+    # Tiempo constante: un == comun filtra cuanto del prefijo coincide.
     if not hmac.compare_digest(firma, _firmar(payload)):
         return None
 

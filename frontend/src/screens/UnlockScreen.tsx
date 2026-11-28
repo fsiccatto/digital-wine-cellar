@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { listWines, loginWithGoogle, setToken } from '../lib/api'
+import { listWines, loginWithGoogle } from '../lib/api'
 import { cargarGoogle, GOOGLE_CLIENT_ID } from '../lib/google'
 import type { WineRecord } from '../lib/types'
 import { SpinnerIcon, VineSprigIcon } from '../components/icons'
@@ -10,12 +10,8 @@ interface Props {
 
 const mensaje = (cause: unknown, otro: string) => (cause instanceof Error ? cause.message : otro)
 
-/**
- * Puerta de entrada. Con login de Google configurado, el boton de Google va
- * primero y la clave compartida queda a un toque, mientras siga existiendo.
- */
+/** Puerta de entrada: el boton de Google, y nada mas. */
 export function UnlockScreen({ onUnlocked }: Props) {
-  const [conClave, setConClave] = useState(GOOGLE_CLIENT_ID === '')
   const [error, setError] = useState<string | null>(null)
 
   return (
@@ -27,33 +23,23 @@ export function UnlockScreen({ onUnlocked }: Props) {
             La Bodega
           </h1>
           <p className="text-center text-[0.78125rem] leading-relaxed text-tenue-500">
-            {conClave ? 'Poné la clave para entrar a tu cava.' : 'Entrá con tu cuenta de Google.'}
+            Entrá con tu cuenta de Google.
           </p>
         </div>
 
-        {conClave ? (
-          <FormularioClave onUnlocked={onUnlocked} onError={setError} />
-        ) : (
+        {GOOGLE_CLIENT_ID ? (
           <BotonGoogle onUnlocked={onUnlocked} onError={setError} />
+        ) : (
+          // Solo pasa en un build sin VITE_GOOGLE_CLIENT_ID contra una API con login.
+          <p className="text-center text-[0.75rem] text-tenue-500">
+            Falta configurar VITE_GOOGLE_CLIENT_ID.
+          </p>
         )}
 
         {error && (
           <p role="alert" className="text-center text-[0.71875rem] leading-relaxed text-borra-600">
             {error}
           </p>
-        )}
-
-        {GOOGLE_CLIENT_ID !== '' && (
-          <button
-            type="button"
-            onClick={() => {
-              setError(null)
-              setConClave(!conClave)
-            }}
-            className="text-[0.75rem] font-semibold text-tenue-500 underline underline-offset-4"
-          >
-            {conClave ? 'Entrar con Google' : 'Entrar con la clave'}
-          </button>
         )}
       </div>
     </div>
@@ -128,57 +114,5 @@ function BotonGoogle({ onUnlocked, onError }: Entrada) {
       {/* Oculto y no desmontado: GIS dibuja adentro y no sabe volver a hacerlo. */}
       <div ref={contenedor} hidden={entrando} />
     </div>
-  )
-}
-
-function FormularioClave({ onUnlocked, onError }: Entrada) {
-  const [value, setValue] = useState('')
-  const [checking, setChecking] = useState(false)
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault()
-    if (!value.trim() || checking) return
-
-    setChecking(true)
-    onError(null)
-    setToken(value)
-
-    try {
-      // Un pedido cualquiera alcanza: si la clave no sirve, responde 401.
-      onUnlocked(await listWines())
-    } catch (cause) {
-      onError(mensaje(cause, 'No se pudo verificar la clave.'))
-      setChecking(false)
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="flex w-full flex-col gap-6">
-      <input
-        type="password"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-        placeholder="Clave"
-        aria-label="Clave"
-        autoFocus
-        autoComplete="current-password"
-        className="h-[46px] w-full rounded-[9px] border border-borde bg-madera-700 px-[14px] text-center text-base tracking-wide placeholder:tracking-normal placeholder:text-tenue-600 focus:border-oro/50 focus:outline-none"
-      />
-
-      <button
-        type="submit"
-        disabled={!value.trim() || checking}
-        className="flex h-[46px] w-full items-center justify-center gap-[10px] rounded-xl bg-borra-600 text-[0.875rem] font-bold text-madera-700 shadow-[0_5px_16px_rgba(124,35,56,0.26)] transition-transform duration-150 active:scale-[0.985] disabled:bg-borde disabled:text-tenue-600 disabled:shadow-none"
-      >
-        {checking ? (
-          <>
-            <SpinnerIcon className="animate-spin" />
-            <span>Entrando…</span>
-          </>
-        ) : (
-          <span>Entrar</span>
-        )}
-      </button>
-    </form>
   )
 }

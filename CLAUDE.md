@@ -87,24 +87,19 @@ dirección fija. `append_row` y `delete_rows` quedan afuera a propósito: un 503
 puede llegar con la fila ya escrita, y el reintento la duplicaría o borraría la
 de al lado.
 
-### Auth: Google o clave compartida
+### Auth: entrar con Google
 
-Dos credenciales, que el middleware acepta por igual:
-
-- **Entrar con Google:** `/auth/google` canjea el ID token por una sesión
-  propia de 30 días (`sesion.py`), que va en `Authorization: Bearer`. Pasa
-  solo quien está en `ALLOWED_EMAILS`, que se mira en cada pedido.
-- **Clave compartida** en `X-App-Token`, mientras `APP_TOKEN` esté definida.
-  Es el respaldo hasta confirmar que Google anda en todos los teléfonos.
+`/auth/google` canjea el ID token de Google por una sesión propia de 30 días
+(`sesion.py`), que va en `Authorization: Bearer`. Pasa solo quien está en
+`ALLOWED_EMAILS`, que se mira en cada pedido: sacar un email corta su acceso.
 
 - Es **middleware, no dependencia de router**: como dependencia, un POST mal
   formado sin clave devuelve 422 en vez de 401 y filtra el esquema.
 - Va **por dentro de CORS**, para que hasta un 401 lleve sus cabeceras.
-- Sin `APP_TOKEN` ni login con Google la API queda abierta (cómodo en local).
+- Sin login configurado la API queda abierta (cómodo en local).
   `verify_token_is_configured()` aborta el arranque si eso pasa en Cloud Run,
-  o si el login con Google quedó a medias.
-- **Login con Google sin `GOOGLE_CLIENT_ID` en Terraform = apagado.** Las tres
-  variables entran juntas o ninguna, justamente por esa validación.
+  o si el login quedó a medias: `GOOGLE_CLIENT_ID`, `SESSION_SECRET` y
+  `ALLOWED_EMAILS` van juntas.
 
 ### Límites de uso
 

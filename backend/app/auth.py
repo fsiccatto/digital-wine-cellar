@@ -1,15 +1,13 @@
-"""Acceso: entrar con Google o con la clave compartida.
+"""Acceso: entrar con Google.
 
-Con Google, /auth/google canjea el ID token por una sesion propia (ver
-`sesion.py`) que el frontend manda en `Authorization: Bearer`. La clave
-compartida, en `X-App-Token`, sigue valiendo mientras APP_TOKEN este definida.
+/auth/google canjea el ID token por una sesion propia (ver `sesion.py`) que
+el frontend manda en `Authorization: Bearer` en cada pedido.
 
-Sin ninguna de las dos configurada la API queda abierta, comodo en local.
+Sin login configurado la API queda abierta, comodo en local.
 """
 
 import logging
 import os
-import secrets
 
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
@@ -30,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def auth_configurada() -> bool:
-    return bool(config.APP_TOKEN or config.SESSION_SECRET)
+    return bool(config.SESSION_SECRET)
 
 
 def verify_token_is_configured() -> None:
@@ -59,16 +57,10 @@ def verify_token_is_configured() -> None:
 
     if en_cloud_run:
         raise RuntimeError(
-            "Sin APP_TOKEN ni login con Google en Cloud Run: la API quedaria abierta."
+            "Sin login con Google en Cloud Run: la API quedaria abierta."
         )
 
     logger.warning("Sin credenciales: la API esta ABIERTA. Solo para desarrollo local.")
-
-
-def _clave_valida(token: str | None) -> bool:
-    # Comparacion de tiempo constante: un == comun filtra el largo del prefijo
-    # coincidente y permite adivinar el token caracter por caracter.
-    return bool(token and config.APP_TOKEN) and secrets.compare_digest(token, config.APP_TOKEN)
 
 
 def _sesion(request: Request) -> str | None:
@@ -92,7 +84,7 @@ def bloqueado(ip: str) -> int | None:
 
 
 def registrar_fallo(ip: str) -> None:
-    # Solo los fallos gastan cupo: quien tiene la clave nunca se bloquea.
+    # Solo los fallos gastan cupo: quien tiene sesion nunca se bloquea.
     rate_limit.check(
         f"auth:{ip}",
         limit=config.AUTH_FAIL_LIMIT,
@@ -160,7 +152,7 @@ async def token_middleware(request: Request, call_next):
         logger.warning("Demasiados intentos de token fallidos desde %s", ip)
         return demasiados_intentos(retry_after)
 
-    if not (_sesion(request) or _clave_valida(request.headers.get("X-App-Token"))):
+    if not _sesion(request):
         logger.warning(
             "Token invalido desde %s (X-Forwarded-For crudo: %r)",
             ip, request.headers.get("X-Forwarded-For", ""),

@@ -84,12 +84,6 @@ variable "artifact_repository" {
   default     = "digital-wine-cellar"
 }
 
-variable "app_token_secret_id" {
-  description = "Secret Manager id for the shared app token"
-  type        = string
-  default     = "app-token"
-}
-
 variable "session_secret_id" {
   description = "Secret Manager id for the key that signs login sessions"
   type        = string
@@ -97,9 +91,13 @@ variable "session_secret_id" {
 }
 
 variable "google_client_id" {
-  description = "OAuth client id for Sign in with Google; empty keeps the login off"
+  description = "OAuth client id for Sign in with Google (created by hand, see README)"
   type        = string
-  default     = ""
+
+  validation {
+    condition     = endswith(var.google_client_id, ".apps.googleusercontent.com")
+    error_message = "google_client_id must be an OAuth web client id."
+  }
 }
 
 variable "allowed_emails" {
@@ -108,8 +106,8 @@ variable "allowed_emails" {
   default     = []
 
   validation {
-    condition     = var.google_client_id == "" || length(var.allowed_emails) > 0
-    error_message = "With google_client_id set, allowed_emails cannot be empty."
+    condition     = length(var.allowed_emails) > 0
+    error_message = "allowed_emails cannot be empty: nobody could get in."
   }
 }
 

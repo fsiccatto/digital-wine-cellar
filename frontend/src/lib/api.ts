@@ -29,12 +29,22 @@ export class ApiError extends Error {
   }
 }
 
-// El token vive en el navegador de cada uno; el backend lo exige en cada pedido.
+// La sesion vive en el navegador de cada uno; el backend la exige en cada pedido.
 const TOKEN_KEY = 'cava.token'
+
+/** Las sesiones de Google empiezan con `v1.`. */
+const esSesion = (token: string) => token.startsWith('v1.')
 
 export function getToken(): string {
   try {
-    return localStorage.getItem(TOKEN_KEY) ?? ''
+    const token = localStorage.getItem(TOKEN_KEY) ?? ''
+    // Lo que no es sesion es la clave compartida de antes, que ya no existe:
+    // se descarta para ir directo a la entrada con Google.
+    if (token && !esSesion(token)) {
+      localStorage.removeItem(TOKEN_KEY)
+      return ''
+    }
+    return token
   } catch {
     // Modo privado o cookies bloqueadas: se sigue sin token.
     return ''
@@ -75,18 +85,10 @@ async function readErrorDetail(response: Response): Promise<string> {
   return `La petición falló (${response.status}).`
 }
 
-/** Las sesiones de Google empiezan con `v1.`; lo demas es la clave compartida. */
-function esSesion(token: string): boolean {
-  return token.startsWith('v1.')
-}
-
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken()
   const headers = new Headers(init?.headers)
-  if (token) {
-    if (esSesion(token)) headers.set('Authorization', `Bearer ${token}`)
-    else headers.set('X-App-Token', token)
-  }
+  if (token) headers.set('Authorization', `Bearer ${token}`)
 
   let response: Response
   try {
@@ -96,12 +98,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (response.status === 401) {
-    // Token vencido o equivocado: se descarta para volver a pedirlo.
+    // Sesion vencida o revocada: se descarta para volver a entrar.
     clearToken()
-    throw new ApiError(
-      token && esSesion(token) ? 'La sesión venció. Entrá de nuevo.' : 'La clave no es correcta.',
-      401,
-    )
+    throw new ApiError('La sesión venció. Entrá de nuevo.', 401)
   }
   if (!response.ok) {
     throw new ApiError(await readErrorDetail(response), response.status)
