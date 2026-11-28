@@ -21,6 +21,11 @@ from app import config, rate_limit, sesion
 # preflight de CORS, que el navegador manda sin cabeceras propias.
 OPEN_PATHS = {"/health", "/auth/google"}
 
+# Un ID token ronda 1-2 KB. El tope va por Content-Length y antes de leer nada:
+# la ruta es publica y FastAPI parsea el JSON entero antes de entrar a ella.
+LOGIN_PATH = "/auth/google"
+LOGIN_MAX_BYTES = 16 * 1024
+
 logger = logging.getLogger(__name__)
 
 
@@ -133,6 +138,14 @@ async def token_middleware(request: Request, call_next):
     el esquema se valida antes que las dependencias, y eso filtra la forma del
     cuerpo a quien no esta autenticado.
     """
+    if request.url.path == LOGIN_PATH and request.method == "POST":
+        largo = request.headers.get("Content-Length", "")
+        if not largo.isdigit() or int(largo) > LOGIN_MAX_BYTES:
+            return JSONResponse(
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                content={"detail": "Pedido demasiado grande."},
+            )
+
     if (
         not auth_configurada()
         or request.url.path in OPEN_PATHS
