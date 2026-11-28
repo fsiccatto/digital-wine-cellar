@@ -23,8 +23,9 @@ function csp(apiBase: string | undefined, conGoogle: boolean): Plugin {
     `script-src 'self'${gsi('client')}`,
     // React escribe atributos style (el tiron, el tinte de la botella).
     `style-src 'self' 'unsafe-inline'${gsi('style')}`,
-    // Las fotos llegan firmadas desde GCS; blob: es la vista previa local.
-    "img-src 'self' https://storage.googleapis.com blob:",
+    // Las fotos llegan firmadas desde GCS; blob: es la vista previa local, y
+    // data: lo pide GIS para el gradiente de su logo.
+    `img-src 'self' https://storage.googleapis.com blob:${conGoogle ? ' data:' : ''}`,
     `connect-src 'self' ${api}${gsi('')}`.trim(),
     `frame-src${gsi('') || " 'none'"}`,
     "font-src 'self'",

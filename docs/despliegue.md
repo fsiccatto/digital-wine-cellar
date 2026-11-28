@@ -88,26 +88,18 @@ VITE_API_BASE="https://tu-backend.run.app" BASE_PATH=/digital-wine-cellar/ npm r
 
 ### Acceso
 
-La app publicada está protegida con una clave compartida. No hay cuentas: la
-app la pide al abrir, la guarda en el navegador y la manda en `X-App-Token`.
+Se entra con la cuenta de Google. La app canjea el ID token en `/auth/google`
+por una sesión propia, la guarda en el navegador y la manda en
+`Authorization: Bearer`. Solo entran las cuentas de `ALLOWED_EMAILS`.
 
-```bash
-# generar una
-python -c "import secrets; print(secrets.token_urlsafe(24))"
+El secreto de sesión y las variables los arma Terraform; el cliente OAuth se
+crea a mano, ver `infra/terraform/README.md`.
 
-# guardarla y publicarla
-gcloud secrets create app-token --replication-policy=automatic
-printf '%s' "TU_TOKEN" | gcloud secrets versions add app-token --data-file=-
-gcloud run deploy digital-wine-cellar-backend \
-  --image=... --region=us-central1 \
-  --update-secrets="APP_TOKEN=app-token:latest"
-```
-
-Sin `APP_TOKEN` la API queda abierta, que es lo cómodo en local. `/health`
-siempre queda accesible, porque lo consulta la plataforma.
+Sin login configurado la API queda abierta, que es lo cómodo en local.
+`/health` siempre queda accesible, porque lo consulta la plataforma.
 
 El chequeo es un middleware, no una dependencia de router: como dependencia,
-FastAPI validaba el cuerpo primero y un POST mal formado sin clave devolvía 422
+FastAPI validaba el cuerpo primero y un POST mal formado sin sesión devolvía 422
 en vez de 401, revelando la forma del esquema. Va por dentro de CORS para que
 hasta un 401 lleve sus cabeceras; si no, el navegador esconde la respuesta.
 

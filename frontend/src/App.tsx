@@ -6,6 +6,7 @@ import { CellarScreen } from './screens/CellarScreen'
 import { PendienteScreen } from './screens/PendienteScreen'
 import { PendientesScreen } from './screens/PendientesScreen'
 import { ScanScreen } from './screens/ScanScreen'
+import { GOOGLE_CLIENT_ID } from './lib/google'
 import { UnlockScreen } from './screens/UnlockScreen'
 import { WineScreen } from './screens/WineScreen'
 import { BookmarkIcon, CameraIcon, CellarIcon, GlassIcon } from './components/icons'
@@ -43,9 +44,10 @@ export default function App() {
   const [pendientes, setPendientes] = useState<PendienteRecord[] | null>(null)
   const [pendientesLoading, setPendientesLoading] = useState(false)
   const [pendientesError, setPendientesError] = useState<string | null>(null)
-  // Se asume desbloqueada si ya hay clave guardada; un 401 la vuelve a pedir.
-  const [unlocked, setUnlocked] = useState(() => getToken() !== '')
-  // Desbloquear ya trae la lista para validar la clave: no se pide dos veces.
+  // Se asume desbloqueada si ya hay sesion guardada; un 401 la vuelve a pedir.
+  // Sin client id (en local) no hay login: la API local esta abierta.
+  const [unlocked, setUnlocked] = useState(() => getToken() !== '' || GOOGLE_CLIENT_ID === '')
+  // Desbloquear ya trae la lista: no se pide dos veces.
   const listaDelDesbloqueo = useRef<WineRecord[] | null>(null)
   // Solo cuenta la respuesta del ultimo pedido: una lenta no pisa a una nueva.
   const ultimoPedido = useRef(0)

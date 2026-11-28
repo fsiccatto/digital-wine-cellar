@@ -26,8 +26,7 @@ Las decisiones que no se deducen leyendo el código.
 | `POST` | `/api/pendientes/{id}/foto` | Sube la etiqueta al bucket |
 | `POST` | `/api/pendientes/{id}/comprado` | Lo cuelga del vino de la cava en que terminó |
 
-Todo lo de `/api` pide credencial: la sesión en `Authorization: Bearer`, o
-la clave compartida en `X-App-Token` mientras `APP_TOKEN` siga definida.
+Todo lo de `/api` pide la sesión en `Authorization: Bearer`.
 
 ### Entrar con Google
 

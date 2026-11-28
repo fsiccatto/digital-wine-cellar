@@ -43,7 +43,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ALLOW_ORIGINS,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "X-App-Token", "Authorization"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 app.include_router(health_router)

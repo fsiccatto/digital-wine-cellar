@@ -15,7 +15,6 @@ EMAIL = "yo@example.com"
 
 @pytest.fixture(autouse=True)
 def google_configurado(monkeypatch):
-    monkeypatch.setattr(config, "APP_TOKEN", "")
     monkeypatch.setattr(config, "GOOGLE_CLIENT_ID", "cliente.apps.googleusercontent.com")
     monkeypatch.setattr(config, "SESSION_SECRET", SECRETO)
     monkeypatch.setattr(config, "ALLOWED_EMAILS", {EMAIL})
@@ -138,16 +137,13 @@ class TestMiddleware:
     def test_sin_credencial_es_401(self):
         assert client.get("/api/wines").status_code == 401
 
-    def test_sesion_en_x_app_token_no_sirve(self):
-        # Cada credencial va en su cabecera: la sesion no es una clave compartida.
-        token, _ = sesion.emitir(EMAIL)
-        assert client.get("/api/wines", headers={"X-App-Token": token}).status_code == 401
+    def test_la_clave_compartida_ya_no_existe(self):
+        # Un telefono con la clave vieja guardada recibe 401 y vuelve a entrar.
+        assert client.get("/api/wines", headers={"X-App-Token": "clave"}).status_code == 401
 
-    def test_la_clave_compartida_sigue_valiendo(self, monkeypatch):
-        monkeypatch.setattr(config, "APP_TOKEN", "clave")
-        with patch("app.routes.wines.list_wines", return_value=[]):
-            response = client.get("/api/wines", headers={"X-App-Token": "clave"})
-        assert response.status_code == 200
+    def test_otro_esquema_no_sirve(self):
+        token, _ = sesion.emitir(EMAIL)
+        assert client.get("/api/wines", headers={"Authorization": f"Basic {token}"}).status_code == 401
 
     def test_preflight_acepta_authorization(self):
         response = client.options(
