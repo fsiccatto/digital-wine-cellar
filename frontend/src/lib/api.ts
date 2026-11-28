@@ -75,10 +75,18 @@ async function readErrorDetail(response: Response): Promise<string> {
   return `La petición falló (${response.status}).`
 }
 
+/** Las sesiones de Google empiezan con `v1.`; lo demas es la clave compartida. */
+function esSesion(token: string): boolean {
+  return token.startsWith('v1.')
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = getToken()
   const headers = new Headers(init?.headers)
-  if (token) headers.set('X-App-Token', token)
+  if (token) {
+    if (esSesion(token)) headers.set('Authorization', `Bearer ${token}`)
+    else headers.set('X-App-Token', token)
+  }
 
   let response: Response
   try {
@@ -90,12 +98,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 401) {
     // Token vencido o equivocado: se descarta para volver a pedirlo.
     clearToken()
-    throw new ApiError('La clave no es correcta.', 401)
+    throw new ApiError(
+      token && esSesion(token) ? 'La sesión venció. Entrá de nuevo.' : 'La clave no es correcta.',
+      401,
+    )
   }
   if (!response.ok) {
     throw new ApiError(await readErrorDetail(response), response.status)
   }
   return response.json() as Promise<T>
+}
+
+/**
+ * Canjea el ID token de Google por una sesion propia y la guarda.
+ *
+ * Fetch propio y no `request`: aca un 401 o 403 no es una sesion vencida, y
+ * el motivo que manda el backend es lo que hay que mostrar.
+ */
+export async function loginWithGoogle(credential: string): Promise<void> {
+  let response: Response
+  try {
+    response = await fetch(`${BASE}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential }),
+    })
+  } catch {
+    throw new ApiError('No se pudo contactar al servidor.', 0)
+  }
+  if (!response.ok) throw new ApiError(await readErrorDetail(response), response.status)
+
+  const { token } = (await response.json()) as { token: string }
+  setToken(token)
 }
 
 export function listWines(): Promise<WineRecord[]> {

@@ -1,9 +1,10 @@
-"""Acceso con un token compartido.
+"""Acceso: entrar con Google o con la clave compartida.
 
-La cava es de una sola persona, asi que no hay cuentas: una clave unica que el
-frontend guarda en el celular y manda en cada pedido.
+Con Google, /auth/google canjea el ID token por una sesion propia (ver
+`sesion.py`) que el frontend manda en `Authorization: Bearer`. La clave
+compartida, en `X-App-Token`, sigue valiendo mientras APP_TOKEN este definida.
 
-Sin APP_TOKEN configurado la API queda abierta, que es lo comodo en local.
+Sin ninguna de las dos configurada la API queda abierta, comodo en local.
 """
 
 import logging
@@ -13,39 +14,93 @@ import secrets
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 
-from app import config, rate_limit
+from app import config, rate_limit, sesion
 
-# Abiertas para cualquiera: /health lo consulta la plataforma y OPTIONS es el
+# Abiertas para cualquiera: /health lo consulta la plataforma, /auth/google es
+# la puerta de entrada (con su propio limite de fallos) y OPTIONS es el
 # preflight de CORS, que el navegador manda sin cabeceras propias.
-OPEN_PATHS = {"/health"}
+OPEN_PATHS = {"/health", "/auth/google"}
 
 logger = logging.getLogger(__name__)
 
 
-def verify_token_is_configured() -> None:
-    """Aborta el arranque si la API quedaria abierta en produccion.
+def auth_configurada() -> bool:
+    return bool(config.APP_TOKEN or config.SESSION_SECRET)
 
-    Sin APP_TOKEN el middleware deja pasar todo, que es lo comodo en local pero
-    seria un desastre silencioso en Cloud Run. `K_SERVICE` la define Cloud Run
-    solo, asi que un deploy que olvide la variable falla al levantar en vez de
-    publicar la cava entera.
+
+def verify_token_is_configured() -> None:
+    """Aborta el arranque si la API quedaria abierta o mal armada en produccion.
+
+    Sin credenciales el middleware deja pasar todo, que es lo comodo en local
+    pero seria un desastre silencioso en Cloud Run. `K_SERVICE` la define Cloud
+    Run solo, asi que un deploy que olvide la variable falla al levantar en vez
+    de publicar la cava entera.
     """
-    if config.APP_TOKEN:
+    en_cloud_run = bool(os.getenv("K_SERVICE"))
+    google = [config.GOOGLE_CLIENT_ID, config.SESSION_SECRET, config.ALLOWED_EMAILS]
+
+    # A medio configurar es peor que nada: el login fallaria o, con un secreto
+    # corto, las sesiones se podrian falsificar a fuerza bruta.
+    if any(google) and not all(google):
+        raise RuntimeError(
+            "Login con Google a medias: hacen falta GOOGLE_CLIENT_ID, "
+            "SESSION_SECRET y ALLOWED_EMAILS juntos."
+        )
+    if config.SESSION_SECRET and len(config.SESSION_SECRET) < 32:
+        raise RuntimeError("SESSION_SECRET tiene que tener al menos 32 caracteres.")
+
+    if auth_configurada():
         return
 
-    if os.getenv("K_SERVICE"):
+    if en_cloud_run:
         raise RuntimeError(
-            "APP_TOKEN esta vacio en Cloud Run: la API quedaria abierta. "
-            "Configuralo con --update-secrets=\"APP_TOKEN=app-token:latest\"."
+            "Sin APP_TOKEN ni login con Google en Cloud Run: la API quedaria abierta."
         )
 
-    logger.warning("Sin APP_TOKEN: la API esta ABIERTA. Solo para desarrollo local.")
+    logger.warning("Sin credenciales: la API esta ABIERTA. Solo para desarrollo local.")
 
 
-def _is_valid(token: str | None) -> bool:
+def _clave_valida(token: str | None) -> bool:
     # Comparacion de tiempo constante: un == comun filtra el largo del prefijo
     # coincidente y permite adivinar el token caracter por caracter.
-    return bool(token) and secrets.compare_digest(token, config.APP_TOKEN)
+    return bool(token and config.APP_TOKEN) and secrets.compare_digest(token, config.APP_TOKEN)
+
+
+def _sesion(request: Request) -> str | None:
+    esquema, _, token = request.headers.get("Authorization", "").partition(" ")
+    return sesion.verificar(token) if esquema.lower() == "bearer" else None
+
+
+def bloqueado(ip: str) -> int | None:
+    """Segundos de espera si la IP ya agoto sus fallos; None si puede intentar.
+
+    Se consulta antes de comparar: si ya se paso de fallos, ni siquiera se mira
+    la credencial, asi el bloqueo no se puede sortear acertando de casualidad.
+    """
+    permitido, retry_after = rate_limit.check(
+        f"auth:{ip}",
+        limit=config.AUTH_FAIL_LIMIT,
+        window_seconds=config.AUTH_FAIL_WINDOW_SECONDS,
+        peek=True,
+    )
+    return None if permitido else retry_after
+
+
+def registrar_fallo(ip: str) -> None:
+    # Solo los fallos gastan cupo: quien tiene la clave nunca se bloquea.
+    rate_limit.check(
+        f"auth:{ip}",
+        limit=config.AUTH_FAIL_LIMIT,
+        window_seconds=config.AUTH_FAIL_WINDOW_SECONDS,
+    )
+
+
+def demasiados_intentos(retry_after: int) -> JSONResponse:
+    return JSONResponse(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        content={"detail": "Demasiados intentos. Probá más tarde."},
+        headers={"Retry-After": str(retry_after)},
+    )
 
 
 def client_ip(request: Request) -> str:
@@ -79,7 +134,7 @@ async def token_middleware(request: Request, call_next):
     cuerpo a quien no esta autenticado.
     """
     if (
-        not config.APP_TOKEN
+        not auth_configurada()
         or request.url.path in OPEN_PATHS
         or request.method == "OPTIONS"
     ):
@@ -87,33 +142,17 @@ async def token_middleware(request: Request, call_next):
 
     ip = client_ip(request)
 
-    # Se consulta antes de comparar: si ya se paso de fallos, ni siquiera se
-    # mira la clave, asi el bloqueo no se puede sortear acertando de casualidad.
-    permitido, retry_after = rate_limit.check(
-        f"auth:{ip}",
-        limit=config.AUTH_FAIL_LIMIT,
-        window_seconds=config.AUTH_FAIL_WINDOW_SECONDS,
-        peek=True,
-    )
-    if not permitido:
+    retry_after = bloqueado(ip)
+    if retry_after is not None:
         logger.warning("Demasiados intentos de token fallidos desde %s", ip)
-        return JSONResponse(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            content={"detail": "Demasiados intentos. Probá más tarde."},
-            headers={"Retry-After": str(retry_after)},
-        )
+        return demasiados_intentos(retry_after)
 
-    if not _is_valid(request.headers.get("X-App-Token")):
+    if not (_sesion(request) or _clave_valida(request.headers.get("X-App-Token"))):
         logger.warning(
             "Token invalido desde %s (X-Forwarded-For crudo: %r)",
             ip, request.headers.get("X-Forwarded-For", ""),
         )
-        # Solo los fallos gastan cupo: quien tiene la clave nunca se bloquea.
-        rate_limit.check(
-            f"auth:{ip}",
-            limit=config.AUTH_FAIL_LIMIT,
-            window_seconds=config.AUTH_FAIL_WINDOW_SECONDS,
-        )
+        registrar_fallo(ip)
         return JSONResponse(
             status_code=status.HTTP_401_UNAUTHORIZED,
             content={"detail": "Token invalido o ausente."},

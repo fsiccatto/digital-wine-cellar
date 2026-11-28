@@ -7,6 +7,7 @@ Las decisiones que no se deducen leyendo el código.
 | Método | Ruta | Qué hace |
 |---|---|---|
 | `GET` | `/health` | Chequeo de vida (siempre abierto) |
+| `POST` | `/auth/google` | Canjea el ID token de Google por una sesión propia (abierto, con límite de fallos) |
 | `POST` | `/api/scan-label` | Sube una imagen y devuelve lo que Gemini pudo leer |
 | `GET` | `/api/wines` | Lista el inventario; `foto_url` viene sin firmar |
 | `GET` | `/api/wines/{codigo}` | Un vino, con su `foto_url` ya firmada |
@@ -24,6 +25,23 @@ Las decisiones que no se deducen leyendo el código.
 | `DELETE` | `/api/pendientes/{id}` | Lo borra, con su foto |
 | `POST` | `/api/pendientes/{id}/foto` | Sube la etiqueta al bucket |
 | `POST` | `/api/pendientes/{id}/comprado` | Lo cuelga del vino de la cava en que terminó |
+
+Todo lo de `/api` pide credencial: la sesión en `Authorization: Bearer`, o
+la clave compartida en `X-App-Token` mientras `APP_TOKEN` siga definida.
+
+### Entrar con Google
+
+El ID token de Google dura una hora, así que se canjea una sola vez por una
+sesión propia de 30 días (`backend/app/sesion.py`): un HMAC con
+`SESSION_SECRET` sobre el email y el vencimiento, sin base de datos.
+
+- **No hay logout del lado del servidor.** Para cortar el acceso de alguien se
+  lo saca de `ALLOWED_EMAILS`, que se vuelve a mirar en cada pedido. Para
+  cerrar todas las sesiones, se rota el secreto.
+- **No va en cookie.** El frontend (Pages) y la API (Cloud Run) son orígenes
+  distintos, y Safari bloquea las cookies de terceros.
+- **El botón es Google Identity Services**, que en Chrome usa FedCM. Su script
+  y su iframe están habilitados en la CSP solo si hay `VITE_GOOGLE_CLIENT_ID`.
 
 Una botella se carga en dos pasos: primero se crea el vino (JSON) y después se
 le sube la foto. Así el escaneo que alguien abandona no deja fotos huérfanas.

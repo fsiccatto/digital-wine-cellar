@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.9.0" # validaciones que cruzan variables
 
   # El state vive en un bucket, no en la maquina. Va vacio a proposito: el
   # nombre del bucket lleva el project id y este repo es publico, asi que se
@@ -11,6 +11,10 @@ terraform {
     google = {
       source  = "hashicorp/google"
       version = "~> 5.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
     }
   }
 }

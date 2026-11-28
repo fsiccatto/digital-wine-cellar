@@ -45,7 +45,7 @@ para que abrir la app no espere un arranque en frío.
   un vino conserva sus catas: son la única memoria de que esas botellas se
   tomaron.
 
-Todo desde el celular, detrás de una clave compartida.
+Todo desde el celular, entrando con tu cuenta de Google (o con una clave compartida).
 
 ## Cómo funciona
 
