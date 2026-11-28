@@ -49,6 +49,15 @@ jobs:
             exit 0
           fi
 
+          # head_branch es el nombre de la rama de quien abre el PR: un fork con
+          # su propia `main` pasaba el filtro de abajo y salia a produccion.
+          if [ "${{ github.event.workflow_run.event }}" != "push" ] ||
+             [ "${{ github.event.workflow_run.head_repository.full_name }}" != "${{ github.repository }}" ]; then
+            echo "No es un push a este repo: no se despliega."
+            echo "desplegar=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
             echo "CI no paso: no se despliega."
             echo "desplegar=no" >> "$GITHUB_OUTPUT"
