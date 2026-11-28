@@ -16,6 +16,8 @@ Después del primer `apply`, los deploys salen solos por
 - La Service Account del backend
 - Los secretos `app-token`, `gemini-api-key` y `sheets-credentials` (los
   contenedores; los valores se cargan a mano, ver abajo)
+- El secreto `session-secret`, con valor generado por Terraform: firma las
+  sesiones de quien entra con Google
 - El servicio de Cloud Run, con `max_instances = 1`
 - Un job de Cloud Scheduler que pide `/health` cada 10 minutos en horas de uso,
   para que abrir la app no espere un arranque en frío
@@ -68,6 +70,21 @@ tiene sentido automatizar:
    | `GCP_WIF_PROVIDER` | `terraform output -raw workload_identity_provider` |
    | `GCP_DEPLOY_SA` | `terraform output -raw deployer_service_account` |
    | `GCP_ARTIFACT_REPO` | `terraform output -raw artifact_repository_url` (solo el último segmento) |
+   | `VITE_GOOGLE_CLIENT_ID` | el client id del paso 6 (opcional) |
+
+6. **El cliente OAuth para entrar con Google** (opcional). Google no tiene API
+   para crearlo, así que va por la consola, en *Google Auth Platform*:
+
+   - **Branding:** nombre de la app y tu email de soporte.
+   - **Audience:** *External*, y dejarla en **Testing** con tus cuentas como
+     *test users*. Como solo pide `openid` y `email`, no hace falta verificarla.
+   - **Clients > Create client:** tipo *Web application*, con el origen de
+     GitHub Pages (`https://TU-USUARIO.github.io`, sin la ruta) en
+     *Authorized JavaScript origins*. Sin redirect URIs.
+
+   El client id va en `google_client_id` de `terraform.tfvars`, junto con
+   `allowed_emails`, y en la variable `VITE_GOOGLE_CLIENT_ID` del repo. Con
+   `google_client_id` vacío el login queda apagado y vale solo la clave.
 
 ## Uso
 
@@ -110,5 +127,10 @@ terraform import google_storage_bucket.tfstate TU-PROYECTO/TU-PROYECTO-tfstate
 - El ping de `keep_warm` es gratis porque con `cpu_idle` una instancia ociosa
   no se factura, y Scheduler da 3 jobs gratis por cuenta de facturación. El
   horario se cambia con `keep_warm_schedule`; vacío lo apaga.
+- El valor de `session-secret` sí queda en el state, a diferencia de los otros
+  secretos: lo genera Terraform. Rotarlo cierra todas las sesiones:
+  `terraform apply -replace=random_password.session_secret`.
+- La federación solo acepta tokens de `refs/heads/main`: un workflow de otra
+  rama o de un PR no puede pedir credenciales de GCP aunque sea de este repo.
 - Para dejar la API privada de verdad: `allow_unauthenticated = false`. El ping
   de `keep_warm` va sin credenciales, así que también hay que apagarlo.

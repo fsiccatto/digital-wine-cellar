@@ -131,6 +131,42 @@ resource "google_secret_manager_secret_iam_member" "app_token_accessor" {
   member    = "serviceAccount:${google_service_account.backend.email}"
 }
 
+# Firma las sesiones de quien entra con Google. Lo genera Terraform, asi que a
+# diferencia de los otros secretos su valor SI queda en el state (que vive en
+# un bucket privado). Rotarlo cierra todas las sesiones:
+#   terraform apply -replace=random_password.session_secret
+resource "random_password" "session_secret" {
+  length  = 48
+  special = false
+}
+
+resource "google_secret_manager_secret" "session_secret" {
+  secret_id = var.session_secret_id
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.required]
+}
+
+resource "google_secret_manager_secret_version" "session_secret" {
+  secret      = google_secret_manager_secret.session_secret.id
+  secret_data = random_password.session_secret.result
+}
+
+resource "google_secret_manager_secret_iam_member" "session_secret_accessor" {
+  secret_id = google_secret_manager_secret.session_secret.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.backend.email}"
+}
+
+locals {
+  # El backend aborta si el login con Google queda a medias: sin client id no
+  # se inyecta nada de esto.
+  login_google = var.google_client_id != ""
+}
+
 resource "google_secret_manager_secret_iam_member" "sheets_credentials_accessor" {
   secret_id = google_secret_manager_secret.sheets_credentials.id
   role      = "roles/secretmanager.secretAccessor"
@@ -230,6 +266,30 @@ resource "google_cloud_run_v2_service" "backend" {
         }
       }
 
+      dynamic "env" {
+        for_each = local.login_google ? {
+          GOOGLE_CLIENT_ID = var.google_client_id
+          ALLOWED_EMAILS   = join(",", var.allowed_emails)
+        } : {}
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+
+      dynamic "env" {
+        for_each = local.login_google ? [1] : []
+        content {
+          name = "SESSION_SECRET"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.session_secret.secret_id
+              version = "latest"
+            }
+          }
+        }
+      }
+
       volume_mounts {
         name       = "sheets-credentials"
         mount_path = var.secrets_mount_path
@@ -256,6 +316,9 @@ resource "google_cloud_run_v2_service" "backend" {
     google_secret_manager_secret_iam_member.sheets_credentials_accessor,
     google_secret_manager_secret_iam_member.gemini_api_key_accessor,
     google_secret_manager_secret_iam_member.app_token_accessor,
+    # Una revision que apunta a un secreto sin version no arranca.
+    google_secret_manager_secret_iam_member.session_secret_accessor,
+    google_secret_manager_secret_version.session_secret,
   ]
 }
 
@@ -325,8 +388,10 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository" = "assertion.repository"
   }
 
-  # Sin esto, el token de CUALQUIER repo de GitHub sirve para entrar.
-  attribute_condition = "assertion.repository == ${jsonencode(var.github_repository)}"
+  # Sin el repo, el token de CUALQUIER repo de GitHub sirve para entrar. Sin
+  # la rama, cualquier workflow de este repo (un PR, otra rama) podria pedir
+  # credenciales: el deploy corre sobre main y nada mas las necesita.
+  attribute_condition = "assertion.repository == ${jsonencode(var.github_repository)} && assertion.ref == \"refs/heads/main\""
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"

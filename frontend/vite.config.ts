@@ -14,16 +14,19 @@ const base = process.env.BASE_PATH ?? '/'
  * Con esto solo corre el JS propio y solo se puede hablar con la API.
  * Solo en el build: el servidor de desarrollo de Vite inyecta scripts propios.
  */
-function csp(apiBase: string | undefined): Plugin {
+function csp(apiBase: string | undefined, conGoogle: boolean): Plugin {
   const api = apiBase ? new URL(apiBase).origin : ''
+  // Lo que pide Google Identity Services para el boton, segun su documentacion.
+  const gsi = (ruta: string) => (conGoogle ? ` https://accounts.google.com/gsi/${ruta}` : '')
   const politica = [
     "default-src 'self'",
-    "script-src 'self'",
+    `script-src 'self'${gsi('client')}`,
     // React escribe atributos style (el tiron, el tinte de la botella).
-    "style-src 'self' 'unsafe-inline'",
+    `style-src 'self' 'unsafe-inline'${gsi('style')}`,
     // Las fotos llegan firmadas desde GCS; blob: es la vista previa local.
     "img-src 'self' https://storage.googleapis.com blob:",
-    `connect-src 'self' ${api}`.trim(),
+    `connect-src 'self' ${api}${gsi('')}`.trim(),
+    `frame-src${gsi('') || " 'none'"}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
@@ -43,9 +46,11 @@ function csp(apiBase: string | undefined): Plugin {
   }
 }
 
+const env = (mode: string) => loadEnv(mode, process.cwd())
+
 export default defineConfig(({ mode }) => ({
   base,
-  plugins: [react(), tailwindcss(), csp(loadEnv(mode, process.cwd()).VITE_API_BASE)],
+  plugins: [react(), tailwindcss(), csp(env(mode).VITE_API_BASE, !!env(mode).VITE_GOOGLE_CLIENT_ID)],
   server: {
     port: 5173,
     // El backend corre en Docker en 8080; el proxy evita CORS en desarrollo.

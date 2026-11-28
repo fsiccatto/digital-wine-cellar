@@ -90,6 +90,29 @@ variable "app_token_secret_id" {
   default     = "app-token"
 }
 
+variable "session_secret_id" {
+  description = "Secret Manager id for the key that signs login sessions"
+  type        = string
+  default     = "session-secret"
+}
+
+variable "google_client_id" {
+  description = "OAuth client id for Sign in with Google; empty keeps the login off"
+  type        = string
+  default     = ""
+}
+
+variable "allowed_emails" {
+  description = "Google accounts allowed into the cellar"
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = var.google_client_id == "" || length(var.allowed_emails) > 0
+    error_message = "With google_client_id set, allowed_emails cannot be empty."
+  }
+}
+
 variable "environment_variables" {
   description = "Plain environment variables for Cloud Run"
   type        = map(string)

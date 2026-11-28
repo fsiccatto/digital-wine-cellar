@@ -25,6 +25,16 @@ CORS_ALLOW_ORIGINS = [o.strip() for o in _origins.split(",") if o.strip()]
 # en local. En produccion se define y el frontend la manda en X-App-Token.
 APP_TOKEN = os.getenv("APP_TOKEN", "")
 
+# --- Entrar con Google ---------------------------------------------------
+# El frontend manda el ID token de Google a /auth/google; si el email esta en
+# la lista, se canjea por una sesion propia firmada con SESSION_SECRET.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+ALLOWED_EMAILS = {
+    e.strip().lower() for e in os.getenv("ALLOWED_EMAILS", "").split(",") if e.strip()
+}
+SESSION_SECRET = os.getenv("SESSION_SECRET", "")
+SESSION_TTL_DAYS = int(os.getenv("SESSION_TTL_DAYS", "30"))
+
 # --- Limites de uso ------------------------------------------------------
 # Topes por IP en una ventana deslizante. El de scan protege la cuota de
 # Gemini (que cuesta plata); el de auth evita que se prueben claves de a
