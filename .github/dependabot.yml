@@ -1,0 +1,33 @@
+# Avisa de versiones nuevas y parches de seguridad. Agrupado para que salga un
+# PR por ecosistema y no uno por paquete. Las actions van fijadas por SHA (con
+# la version en el comentario): Dependabot actualiza las dos cosas juntas.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: monthly
+    groups:
+      pip:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: monthly

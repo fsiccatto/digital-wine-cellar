@@ -1,5 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// Las fuentes salen del propio sitio: sin viaje a Google al arrancar, y con la
+// app abierta sin senal se ven igual. Solo latin, que trae las tildes y la ñ.
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/cormorant-garamond/latin-700.css'
+import '@fontsource/karla/latin-400.css'
+import '@fontsource/karla/latin-500.css'
+import '@fontsource/karla/latin-600.css'
+import '@fontsource/karla/latin-700.css'
 import './index.css'
 import App from './App.tsx'
 
